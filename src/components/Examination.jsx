@@ -4,9 +4,7 @@ import { cleanMathText } from '../utils/mathCleaner';
 import useAssessmentProtocol from '../hooks/useAssessmentProtocol';
 import AssessmentProtocolNotice from './AssessmentProtocolNotice';
 import AssessmentRules from './AssessmentRules';
-
-const PYTHON_URL = 'http://localhost:8000';
-const NODE_URL   = 'http://localhost:3001';
+import { assessmentApi as NODE_URL, cloudflareDemo, textbookApi as PYTHON_URL } from '../utils/api';
 
 export default function Examination() {
   const navigate = useNavigate();
@@ -106,6 +104,21 @@ export default function Examination() {
     setSubmitting(true);
 
     try {
+      if (cloudflareDemo) {
+        const response = await fetch(`${NODE_URL}/api/sessions/${sessionId}/attempts`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ answers }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Failed to save attempt');
+        sessionStorage.setItem(`examResult_${phase}`, JSON.stringify({
+          ...result, sessionId, phase, questionsCount: questions.length,
+          timeTakenSecs: Math.floor((Date.now() - startTime) / 1000),
+        }));
+        navigate(`/exam-results/${phase}`);
+        return;
+      }
       // Evaluate each answer
       let totalObtained = 0;
       const savedQuestions = await fetch(`${NODE_URL}/api/sessions/${sessionId}/questions`)

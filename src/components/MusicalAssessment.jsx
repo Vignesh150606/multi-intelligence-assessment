@@ -1,3 +1,4 @@
+import { assessmentApi } from '../utils/api';
 import AssessmentIntro from './AssessmentIntro';
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -76,7 +77,7 @@ export default function MusicalAssessment({ user }) {
     setIsSubmitting(true);
     try {
       const finalScore = Math.round(((score1 + score2 + score3) / 20) * 100);
-      const response = await fetch('http://localhost:3001/api/assessments', {
+      const response = await fetch(`${assessmentApi}/api/assessments`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: user.id, type: 'Musical', score: finalScore }),
       });

@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "concurrently \"vite\" \"node backend/server.js\" \"python backend/main.py\"",
     "build": "vite build",
+    "build:cloudflare": "node scripts/prepare-cloudflare.mjs && cf build --mode cloudflare",
+    "deploy:cloudflare": "node scripts/prepare-cloudflare.mjs && cf deploy --mode cloudflare --no-provision",
     "lint": "eslint .",
     "preview": "vite preview"
   },
@@ -20,10 +22,12 @@
     "sqlite3": "^6.0.1"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "2.2.0",
     "@eslint/js": "^9.39.4",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
+    "cf": "1.2.0",
     "concurrently": "^9.2.1",
     "eslint": "^9.39.4",
     "eslint-plugin-react-hooks": "^7.0.1",

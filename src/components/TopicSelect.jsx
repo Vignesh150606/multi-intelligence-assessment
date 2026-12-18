@@ -2,6 +2,7 @@
 // Step after Results: student selects a Class 6 Science topic and preferred language.
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { assessmentApi, cloudflareDemo, loadDemoCurriculum, textbookApi } from '../utils/api';
 
 const TERM_COLORS = { 1: '#425f50', 2: '#52715b', 3: '#787565' };
 const TERM_LABELS = { 1: 'Term 1', 2: 'Term 2', 3: 'Term 3' };
@@ -32,15 +33,17 @@ export default function TopicSelect({ user }) {
     const fetchAll = async () => {
       try {
         const userId = user?.id || 1;
-        const [topicsRes, assessRes] = await Promise.all([
-          fetch('http://localhost:8000/api/topics'),
-          fetch(`http://localhost:3001/api/assessments/${userId}`, { cache: 'no-store' }),
+        const [topicsData, assessRes] = await Promise.all([
+          cloudflareDemo ? loadDemoCurriculum() : fetch(`${textbookApi}/api/topics`).then(response => {
+            if (!response.ok) throw new Error('Could not load learning choices');
+            return response.json();
+          }),
+          fetch(`${assessmentApi}/api/assessments/${userId}`, { cache: 'no-store' }),
         ]);
-        if (!topicsRes.ok || !assessRes.ok) throw new Error('Could not load learning choices');
-        const topicsData = await topicsRes.json();
+        if (!assessRes.ok) throw new Error('Could not load learning choices');
         const assessData = await assessRes.json();
-        if (!Array.isArray(assessData) || !['Spatial', 'Linguistic', 'Musical'].every(
-          type => assessData.some(row => row.type === type && row.is_completed))) {
+        if (!cloudflareDemo && (!Array.isArray(assessData) || !['Spatial', 'Linguistic', 'Musical'].every(
+          type => assessData.some(row => row.type === type && row.is_completed)))) {
           navigate('/results', { replace: true });
           return;
         }
@@ -68,13 +71,15 @@ export default function TopicSelect({ user }) {
     if (!selectedTopic) return;
     topicSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     const controller = new AbortController();
-    fetch(`http://localhost:8000/api/chapters/${selectedTopic.key}/topics?language=${language}`, { signal: controller.signal })
+    const choices = cloudflareDemo ? loadDemoCurriculum(controller.signal).then(data => ({
+      topics: [{ key: '6.3.2', title: data.lessons[language].title }]
+    })) : fetch(`${textbookApi}/api/chapters/${selectedTopic.key}/topics?language=${language}`, { signal: controller.signal })
       .then(async res => {
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Could not load chapter topics');
         return data;
-      })
-      .then(data => { setSubtopics(data.topics); setLoadingSubtopics(false); })
+      });
+    choices.then(data => { setSubtopics(data.topics); setLoadingSubtopics(false); })
       .catch(err => {
         if (err.name !== 'AbortError') { setSectionError(err.message); setLoadingSubtopics(false); }
       });
@@ -109,7 +114,7 @@ export default function TopicSelect({ user }) {
     setCreating(true);
 
     try {
-      const res = await fetch('http://localhost:3001/api/sessions', {
+      const res = await fetch(`${assessmentApi}/api/sessions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -206,7 +211,7 @@ export default function TopicSelect({ user }) {
       }}>
         <div style={{ fontWeight: 700, color: '#7a694c', marginBottom: '4px' }}> Important Instructions</div>
         <ul style={{ margin: 0, paddingLeft: '1.4rem', color: '#736247', fontSize: '0.93rem', lineHeight: '1.7' }}>
-          <li>You will first read the textbook content, then take <strong>Test A</strong>.</li>
+          <li>You will first read the {cloudflareDemo ? 'study notes' : 'textbook content'}, then take <strong>Test A</strong>.</li>
           <li>Test A has 5 multiple-choice questions and 4 descriptive questions, worth 25 marks in total.</li>
           <li>Phase 1 finishes after your Test A answers are submitted.</li>
         </ul>
@@ -316,7 +321,9 @@ export default function TopicSelect({ user }) {
                   border: selectedSubtopic?.key === section.key ? '2px solid #425f50' : '2px solid #dddfd4',
                   background: selectedSubtopic?.key === section.key ? '#eef1e8' : '#fff', color: '#263c34' }}>
                 <strong>{section.key} · {section.title}</strong>
-                <span style={{ display: 'block', color: '#697061', fontSize: '.85rem', marginTop: 6 }}>Textbook PDF pages {section.page_start}–{section.page_end}</span>
+                {section.page_start != null && section.page_end != null && (
+                  <span style={{ display: 'block', color: '#697061', fontSize: '.85rem', marginTop: 6 }}>Textbook PDF pages {section.page_start}–{section.page_end}</span>
+                )}
               </button>
             ))}
           </div>
@@ -340,7 +347,7 @@ export default function TopicSelect({ user }) {
           >
             {creating
               ? ' Setting up session...'
-              : ` Read Textbook "${topicTitle}" in ${language} →`
+              : `Read ${cloudflareDemo ? 'lesson' : 'textbook'} "${topicTitle}" in ${language} →`
             }
           </button>
         ) : (

@@ -45,3 +45,5 @@ __pycache__/
 node_modules/
 books/*.pdf
 !books/README.md
+.cloudflare/
+public/video3-cloudflare.mp4

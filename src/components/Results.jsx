@@ -1,3 +1,4 @@
+import { assessmentApi } from '../utils/api';
 // src/components/Results.jsx
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -10,7 +11,7 @@ export default function Results({ user }) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetch(`http://localhost:3001/api/assessments/${user.id}`, { cache: 'no-store' })
+    fetch(`${assessmentApi}/api/assessments/${user.id}`, { cache: 'no-store' })
       .then(res => {
         if (!res.ok) throw new Error('Could not load your intelligence profile.');
         return res.json();

@@ -1,0 +1,182 @@
+{
+  "English": [
+    {
+      "type": "mcq",
+      "text": "Who is application software designed to help?",
+      "options": [
+        "The end user",
+        "Only the keyboard",
+        "Only the monitor",
+        "Only the power supply"
+      ],
+      "correctAnswer": "0",
+      "marks": 1
+    },
+    {
+      "type": "mcq",
+      "text": "Where can application programs be installed for use on a computer?",
+      "options": [
+        "Inside the mouse",
+        "On the hard disk",
+        "On the monitor screen",
+        "In a power cable"
+      ],
+      "correctAnswer": "1",
+      "marks": 1
+    },
+    {
+      "type": "mcq",
+      "text": "Which is an example of application software?",
+      "options": [
+        "A power supply",
+        "A motherboard",
+        "A video player",
+        "A keyboard"
+      ],
+      "correctAnswer": "2",
+      "marks": 1
+    },
+    {
+      "type": "mcq",
+      "text": "Which application would you use to write and edit a document?",
+      "options": [
+        "A power supply",
+        "A connecting cable",
+        "A motherboard",
+        "Word processing software"
+      ],
+      "correctAnswer": "3",
+      "marks": 1
+    },
+    {
+      "type": "mcq",
+      "text": "According to the textbook, what can an application program do?",
+      "options": [
+        "Complete one or more user tasks",
+        "Perform no user tasks",
+        "Perform exactly two tasks only",
+        "Only make hardware touchable"
+      ],
+      "correctAnswer": "0",
+      "marks": 1
+    },
+    {
+      "type": "descriptive",
+      "text": "Define application software and explain how it benefits an end user.",
+      "options": null,
+      "correctAnswer": "Application software is a program or group of programs designed for an end user to work on a computer. It completes one or more of the user's tasks.",
+      "marks": 5
+    },
+    {
+      "type": "descriptive",
+      "text": "Describe how application programs can be installed and used on a particular computer.",
+      "options": null,
+      "correctAnswer": "Application programs can be installed on the hard disk for use on a particular computer. They help the end user complete one or more tasks.",
+      "marks": 5
+    },
+    {
+      "type": "descriptive",
+      "text": "Describe the examples of application software listed in the textbook and the tasks they help a user perform.",
+      "options": null,
+      "correctAnswer": "Examples are video players, audio players, word processing software, drawing tools and editing software. They support playing media, writing, drawing and editing.",
+      "marks": 5
+    },
+    {
+      "type": "descriptive",
+      "text": "Explain how video players, audio players, word processors, drawing tools and editing software meet different user needs.",
+      "options": null,
+      "correctAnswer": "Video players play videos; audio players play sound; word processors handle text; drawing tools create pictures; editing software changes content. These programs support different end-user tasks.",
+      "marks": 5
+    }
+  ],
+  "Tamil": [
+    {
+      "type": "mcq",
+      "text": "பயன்பாட்டு மென்பொருள் யாருடைய பணிகளுக்காக உருவாக்கப்படுகிறது?",
+      "options": [
+        "இறுதிப் பயனருக்காக",
+        "விசைப்பலகைக்காக மட்டும்",
+        "திரைக்காக மட்டும்",
+        "அச்சுப்பொறிக்காக மட்டும்"
+      ],
+      "correctAnswer": "0",
+      "marks": 1
+    },
+    {
+      "type": "mcq",
+      "text": "ஒரு கணினியில் பயன்படுத்த பயன்பாட்டு நிரல்களை எங்கு நிறுவலாம்?",
+      "options": [
+        "சுட்டியில்",
+        "வன்தட்டில்",
+        "திரையில்",
+        "மின்கம்பியில்"
+      ],
+      "correctAnswer": "1",
+      "marks": 1
+    },
+    {
+      "type": "mcq",
+      "text": "பயன்பாட்டு மென்பொருளுக்கு எடுத்துக்காட்டு எது?",
+      "options": [
+        "மின்வழங்கி",
+        "தாய்ப்பலகை",
+        "காணொளி இயக்கி",
+        "விசைப்பலகை"
+      ],
+      "correctAnswer": "2",
+      "marks": 1
+    },
+    {
+      "type": "mcq",
+      "text": "உரைகளை உருவாக்கவும் திருத்தவும் பயன்படும் மென்பொருள் எது?",
+      "options": [
+        "மின்வழங்கி",
+        "கம்பி",
+        "தாய்ப்பலகை",
+        "சொல் செயலாக்க மென்பொருள்"
+      ],
+      "correctAnswer": "3",
+      "marks": 1
+    },
+    {
+      "type": "mcq",
+      "text": "பாடநூலின்படி பயன்பாட்டு நிரல் எத்தனை பயனர் பணிகளைச் செய்யலாம்?",
+      "options": [
+        "ஒன்று அல்லது பல பணிகள்",
+        "எந்தப் பணியும் செய்யாது",
+        "சரியாக இரண்டு பணிகள் மட்டும்",
+        "வன்பொருளைத் தொடுவது மட்டும்"
+      ],
+      "correctAnswer": "0",
+      "marks": 1
+    },
+    {
+      "type": "descriptive",
+      "text": "பயன்பாட்டு மென்பொருள் என்றால் என்ன? அது இறுதிப் பயனருக்கு எவ்வாறு உதவுகிறது என்பதை விளக்குக.",
+      "options": null,
+      "correctAnswer": "இறுதிப் பயனருக்காக உருவாக்கப்பட்ட ஒரு நிரல் அல்லது நிரல்களின் தொகுப்பு பயன்பாட்டு மென்பொருள். அது பயனரின் ஒன்று அல்லது பல பணிகளைச் செய்ய உதவுகிறது.",
+      "marks": 5
+    },
+    {
+      "type": "descriptive",
+      "text": "பயன்பாட்டு நிரல்களை ஒரு கணினியில் நிறுவி பயன்படுத்துவது பற்றி விளக்குக.",
+      "options": null,
+      "correctAnswer": "ஒரு கணினியில் பயன்படுத்த பயன்பாட்டு நிரல்களை வன்தட்டில் நிறுவலாம்.",
+      "marks": 5
+    },
+    {
+      "type": "descriptive",
+      "text": "பாடநூலில் உள்ள பயன்பாட்டு மென்பொருள் எடுத்துக்காட்டுகளை எழுதி அவற்றின் பணிகளை விளக்குக.",
+      "options": null,
+      "correctAnswer": "காணொளி இயக்கி, ஒலி இயக்கி, சொல் செயலாக்க மென்பொருள், வரைதல் கருவிகள் மற்றும் திருத்தும் மென்பொருள் ஆகியவை எடுத்துக்காட்டுகள்.",
+      "marks": 5
+    },
+    {
+      "type": "descriptive",
+      "text": "காணொளி இயக்கி, ஒலி இயக்கி, சொல் செயலாக்க மென்பொருள், வரைதல் மற்றும் திருத்தும் கருவிகள் பயனரின் வெவ்வேறு பணிகளுக்கு எவ்வாறு உதவுகின்றன?",
+      "options": null,
+      "correctAnswer": "காணொளி மற்றும் ஒலியை இயக்கவும், உரைகளை எழுதவும், படங்களை வரையவும், உள்ளடக்கத்தைத் திருத்தவும் இவை உதவுகின்றன.",
+      "marks": 5
+    }
+  ]
+}

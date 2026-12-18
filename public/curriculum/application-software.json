@@ -1,0 +1,35 @@
+{
+  "topics": [{ "key": "t3_ch6", "term": 3, "chapter": 6, "titleEn": "Hardware and Software", "titleTa": "வன்பொருளும் மென்பொருளும்" }],
+  "lessons": {
+    "English": {
+      "title": "Application Software",
+      "content_available": true,
+      "source_note": "Study notes for Tamil Nadu Class 6 Science · Term 3 · Hardware and Software · Section 6.3.2",
+      "brief_points": [
+        "Application software helps an end user complete one or more tasks.",
+        "An application can be installed on a computer's hard disk.",
+        "Common examples include video players, audio players, word processors, drawing tools and editing software."
+      ],
+      "explanation_paragraphs": [
+        "Application software is a program or group of programs designed to help the person using the computer. The person chooses an application based on the task they want to complete.",
+        "An application can be installed on a computer's hard disk and then opened whenever it is needed. A single application can support several tasks. A word processor, for example, can be used to write and edit a document.",
+        "Video players play videos, and audio players play sound. Word processors help with writing and editing text. Drawing tools are used to create pictures, while editing software is used to make changes to existing material."
+      ]
+    },
+    "Tamil": {
+      "title": "பயன்பாட்டு மென்பொருள்",
+      "content_available": true,
+      "source_note": "தமிழ்நாடு ஆறாம் வகுப்பு அறிவியல் · மூன்றாம் பருவம் · வன்பொருளும் மென்பொருளும் · பகுதி 6.3.2",
+      "brief_points": [
+        "பயன்பாட்டு மென்பொருள் இறுதிப் பயனரின் ஒன்று அல்லது பல பணிகளைச் செய்ய உதவுகிறது.",
+        "பயன்பாட்டு நிரலைக் கணினியின் வன்தட்டில் நிறுவலாம்.",
+        "காணொளி இயக்கி, ஒலி இயக்கி, சொல் செயலாக்க மென்பொருள், வரைதல் கருவிகள் மற்றும் திருத்தும் மென்பொருள் ஆகியவை எடுத்துக்காட்டுகள்."
+      ],
+      "explanation_paragraphs": [
+        "பயன்பாட்டு மென்பொருள் என்பது கணினியைப் பயன்படுத்துபவருக்கு உதவும் ஒரு நிரல் அல்லது நிரல்களின் தொகுப்பு. செய்ய வேண்டிய பணிக்கு ஏற்ற மென்பொருளைப் பயனர் தேர்ந்தெடுக்கிறார்.",
+        "பயன்பாட்டு நிரலைக் கணினியின் வன்தட்டில் நிறுவி, தேவைப்படும் போது திறந்து பயன்படுத்தலாம். ஒரு நிரல் பல பணிகளுக்கு உதவலாம். எடுத்துக்காட்டாக, சொல் செயலாக்க மென்பொருளில் ஓர் ஆவணத்தை எழுதவும் திருத்தவும் முடியும்.",
+        "காணொளி இயக்கி காணொளிகளை இயக்குகிறது. ஒலி இயக்கி ஒலியை இயக்குகிறது. சொல் செயலாக்க மென்பொருள் உரைகளை எழுதவும் திருத்தவும் உதவுகிறது. வரைதல் கருவிகள் படங்களை உருவாக்கவும், திருத்தும் மென்பொருள் ஏற்கெனவே உள்ளவற்றை மாற்றவும் பயன்படுகின்றன."
+      ]
+    }
+  }
+}

@@ -62,6 +62,12 @@ Generation works without an API key using the selected textbook section.
 Optional Gemini assistance can be configured using `backend/.env.example`; offline descriptive
 marking uses keyword overlap and should be reviewed by a teacher if marks are used formally.
 
+## Cloudflare demo
+
+The hosted demo supports guest access, the three assessment screens, and the Application Software study notes and Test A in English and Tamil. Open **Preview the lesson and Test A** on the dashboard to try the lesson immediately. It uses Workers Static Assets and D1, with no running Express or Python server. The hosted Test A grades answers in the Worker. The existing intelligence assessments use their original browser scoring and should be treated as a demonstration.
+
+Install Node.js 22.18 or later, FFmpeg, and the npm dependencies. Build with `npm run build:cloudflare`. Use `cf auth login` if needed, apply the SQL files in `cloudflare/migrations` to the D1 database in `cloudflare.config.ts`, and run `npm run deploy:cloudflare`. The build prepares a copy of the pyramid video within the 25 MiB asset limit while preserving its original picture and duration.
+
 ## Checks
 
 ```powershell

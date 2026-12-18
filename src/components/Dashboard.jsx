@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, Check, Compass, Music2 } from 'lucide-react';
+import { assessmentApi, cloudflareDemo } from '../utils/api';
 
 export default function Dashboard({ user }) {
   const navigate = useNavigate();
@@ -12,7 +13,7 @@ export default function Dashboard({ user }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`http://localhost:3001/api/assessments/${user.id}`, { cache: 'no-store' })
+    fetch(`${assessmentApi}/api/assessments/${user.id}`, { cache: 'no-store' })
       .then(res => res.json())
       .then(data => {
         const comp = { Spatial: null, Linguistic: null, Musical: null };
@@ -57,6 +58,7 @@ export default function Dashboard({ user }) {
         })}
       </div>
       <section className="dashboard-summary"><div><h3>Your strengths, brought together.</h3><p>See your intelligence profile, then choose a Science topic to read before Test A.</p></div><button className="btn secondary-btn" onClick={() => navigate('/results')}>View my progress <ArrowRight size={16} /></button></section>
+      {cloudflareDemo && <button className="btn secondary-btn" onClick={() => navigate('/topic-select')}>Preview the lesson and Test A <ArrowRight size={16} /></button>}
       <div className="journey-strip" aria-label="Your learning journey"><span><b>1</b> Discover your strengths</span><span><b>2</b> Choose a topic</span><span><b>3</b> Read the textbook</span><span><b>4</b> Complete Test A</span></div>
     </div>
   );

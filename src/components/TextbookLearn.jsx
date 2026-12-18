@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
+import { cloudflareDemo, loadDemoCurriculum, textbookApi } from '../utils/api';
 
 export default function TextbookLearn() {
   const navigate = useNavigate();
@@ -24,7 +25,14 @@ export default function TextbookLearn() {
 
     const fetchContent = async () => {
       try {
-        const res = await fetch('http://localhost:8000/api/textbook/content', {
+        if (cloudflareDemo) {
+          const curriculum = await loadDemoCurriculum();
+          const lesson = curriculum.lessons[language];
+          if (!lesson || topicKey !== 't3_ch6' || subtopicKey !== '6.3.2') throw new Error('This lesson is unavailable.');
+          setContent(lesson);
+          return;
+        }
+        const res = await fetch(`${textbookApi}/api/textbook/content`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ topic_key: topicKey, subtopic_key: subtopicKey || null, language }),
@@ -127,15 +135,17 @@ export default function TextbookLearn() {
           <span style={{ fontSize: '1.5rem' }}></span>
           <div>
             <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '1.2rem', color: '#263c34', fontWeight: '800' }}>
-              Textbook Reading
+              {cloudflareDemo ? 'Study Notes' : 'Textbook Reading'}
             </h3>
           </div>
         </div>
 
         <section aria-labelledby="textbook-passage-title" lang={language === 'Tamil' ? 'ta' : 'en'}>
-          <h3 id="textbook-passage-title" style={{ marginBottom: '1rem' }}>Read the textbook passage</h3>
+          <h3 id="textbook-passage-title" style={{ marginBottom: '1rem' }}>
+            {cloudflareDemo ? 'Read the lesson' : 'Read the textbook passage'}
+          </h3>
           <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.9, marginBottom: '1.5rem', overflowWrap: 'anywhere' }}>
-            {content?.textbook_excerpt || content?.content}
+            {cloudflareDemo ? content?.explanation_paragraphs?.join('\n\n') : content?.textbook_excerpt || content?.content}
           </div>
         </section>
 

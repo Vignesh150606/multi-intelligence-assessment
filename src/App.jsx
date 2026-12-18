@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Auth from './components/Auth';
+import DemoStart from './components/DemoStart';
 import Dashboard from './components/Dashboard';
 import SpatialAssessment from './components/SpatialAssessment';
 import LinguisticAssessment from './components/LinguisticAssessment';
@@ -11,6 +12,7 @@ import TextbookLearn from './components/TextbookLearn';
 import Examination from './components/Examination';
 import ExamResults from './components/ExamResults';
 import { SiteHeader, SiteFooter } from './components/SiteChrome';
+import { cloudflareDemo } from './utils/api';
 import './index.css';
 
 export default function App() {
@@ -23,7 +25,14 @@ export default function App() {
     sessionStorage.setItem('phase1User', JSON.stringify(student));
     setUser(student);
   };
-  const logout = () => {
+  const logout = async () => {
+    if (cloudflareDemo) {
+      const response = await fetch('/api/demo/session', { method: 'DELETE' }).catch(() => null);
+      if (!response?.ok) {
+        alert('Could not end the demo session. Try again.');
+        return;
+      }
+    }
     sessionStorage.clear();
     setUser(null);
   };
@@ -34,7 +43,7 @@ export default function App() {
       <SiteHeader user={user} onLogout={logout} />
       <main>
         <Routes>
-          <Route path="/" element={user ? <Navigate to="/dashboard" replace /> : <Auth onLogin={login} />} />
+          <Route path="/" element={user ? <Navigate to="/dashboard" replace /> : cloudflareDemo ? <DemoStart onLogin={login} /> : <Auth onLogin={login} />} />
           <Route path="/dashboard" element={guard(<Dashboard user={user} />)} />
           <Route path="/spatial" element={guard(<SpatialAssessment user={user} />)} />
           <Route path="/linguistic" element={guard(<LinguisticAssessment user={user} />)} />

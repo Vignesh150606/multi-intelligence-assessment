@@ -1,3 +1,4 @@
+import { assessmentApi, cloudflareDemo } from '../utils/api';
 import AssessmentIntro from './AssessmentIntro';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -22,7 +23,7 @@ const spatialData = [
     ]
   },
   {
-    video: '/video3.mp4',
+    video: cloudflareDemo ? '/video3-cloudflare.mp4' : '/video3.mp4',
     questions: [
       { text: "What is the formula for the volume of a pyramid?", weight: 1, options: ["Area base × height", "1/2 × Area × height", "1/3 × Area × height", "Area ÷ height"], answer: 2 },
       { text: "Surface area of a square-based pyramid?", weight: 3, options: ["B² + 2BL", "B² + 4BL", "4B² + 2BL", "1/3 B² + L"], answer: 0 },
@@ -115,7 +116,7 @@ export default function SpatialAssessment({ user }) {
     const normalizedScore = Math.round((score / maxSpatialScore) * 100);
 
     try {
-      const res = await fetch('http://localhost:3001/api/assessments', {
+      const res = await fetch(`${assessmentApi}/api/assessments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: user.id, type: 'Spatial', score: normalizedScore })
@@ -124,7 +125,7 @@ export default function SpatialAssessment({ user }) {
       const assessmentData = await res.json();
 
       for (const ans of answersToPost) {
-        await fetch('http://localhost:3001/api/answers', {
+        await fetch(`${assessmentApi}/api/answers`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ assessmentId: assessmentData.id, ...ans })

@@ -1,3 +1,4 @@
+import { assessmentApi } from '../utils/api';
 import AssessmentIntro from './AssessmentIntro';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -91,7 +92,7 @@ export default function LinguisticAssessment({ user }) {
     const normalizedScore = Math.round((score / maxLinguisticScore) * 100);
 
     try {
-        const res = await fetch('http://localhost:3001/api/assessments', {
+        const res = await fetch(`${assessmentApi}/api/assessments`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ userId: user.id, type: 'Linguistic', score: normalizedScore })
@@ -100,7 +101,7 @@ export default function LinguisticAssessment({ user }) {
       const assessmentData = await res.json();
 
         for (const ans of answersToPost) {
-            await fetch('http://localhost:3001/api/answers', {
+            await fetch(`${assessmentApi}/api/answers`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ assessmentId: assessmentData.id, ...ans })
