@@ -2,6 +2,8 @@
 
 Local Phase 1 version of https://github.com/sushmidha8/MI.
 
+This repository starts from [sushmidha8/MI_phase1](https://github.com/sushmidha8/MI_phase1).
+
 ## Included workflow
 
 1. Register a student account or sign in.
