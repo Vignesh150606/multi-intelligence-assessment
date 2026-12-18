@@ -82,6 +82,13 @@ progress::-moz-progress-bar { background:var(--ink,var(--primary-color)) }
 .scores small { display:block; margin-top:2rem; font-weight:600 }
 
 /* Focused study */
+.spatial-paper h2 { margin-bottom:.5rem }
+.spatial-paper video { display:block; margin:1rem 0 1.5rem }
+.spatial-paper .weight-badge { position:static; display:inline-block; margin-bottom:.6rem }
+.spatial-paper .options-container { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr)) }
+@media(max-width:560px) {
+  .spatial-paper.card { padding:0; border:0; background:transparent; box-shadow:none }
+}
 .assessment-welcome { background:var(--tint); border-color:transparent; border-radius:22px }
 .assessment-welcome .card-icon { color:var(--ink); border:0; background:white }
 .assessment-facts small, .assessment-start p, .back-btn { font-size:.88rem }

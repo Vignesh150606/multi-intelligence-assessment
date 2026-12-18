@@ -44,7 +44,9 @@ Musical assessment audio is in `public/musical/`; it does not need generated-son
 
 ## Scoring and saved data
 
-Spatial and Linguistic questions retain their original weights (1–3).
+The spatial assessment covers cube folding, mental rotation, hidden cubes, matching views and maze navigation. Each clip has three questions worth 1, 2 and 3 points (30 total). The [original question bank](reference/spatial-original.md) and original video1–5 files are retained for reference. Original clips are excluded from Cloudflare uploads.
+
+The five new MP4 files are checked in. To regenerate them, install Chrome and FFmpeg with libx264, then run `npm run render:spatial` from the project root. The renderer uses Three.js for 3D transforms and Playwright for canvas capture. The cube uses the Segoe UI Symbol font on Windows.
 Each Musical question retains its original weight of 1 (20 questions).
 Each percentage is `round(earned weighted marks / maximum weighted marks × 100)`.
 Spatial contains 5 video blocks and 15 questions; Linguistic contains 25 questions.
@@ -66,7 +68,7 @@ marking uses keyword overlap and should be reviewed by a teacher if marks are us
 
 The hosted demo supports guest access, the three assessment screens, and the Application Software study notes and Test A in English and Tamil. Open **Preview the lesson and Test A** on the dashboard to try the lesson immediately. It uses Workers Static Assets and D1, with no running Express or Python server. The hosted Test A grades answers in the Worker. The existing intelligence assessments use their original browser scoring and should be treated as a demonstration.
 
-Install Node.js 22.18 or later, FFmpeg, and the npm dependencies. Build with `npm run build:cloudflare`. Use `cf auth login` if needed, apply the SQL files in `cloudflare/migrations` to the D1 database in `cloudflare.config.ts`, and run `npm run deploy:cloudflare`. The build prepares a copy of the pyramid video within the 25 MiB asset limit while preserving its original picture and duration.
+Install Node.js 22.18 or later and the npm dependencies. Build with `npm run build:cloudflare`. Use `cf auth login` if needed, apply the SQL files in `cloudflare/migrations` to the D1 database in `cloudflare.config.ts`, and run `npm run deploy:cloudflare`.
 
 ## Checks
 
