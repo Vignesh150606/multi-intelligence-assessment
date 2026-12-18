@@ -17,13 +17,11 @@ export default function ExamResults() {
 
   return <div className="page" style={{ maxWidth: 760, paddingTop: '2rem' }}>
     <section className="card" style={{ width: '100%', padding: '2rem', textAlign: 'center' }}>
-      <span className="eyebrow">Phase 1 complete</span>
       <h1>Test A submitted</h1>
       <p style={{ margin: '1rem 0' }}>Your answers for <strong>{sessionStorage.getItem('currentTopicTitle')}</strong> have been recorded.</p>
       <p>{result.questionsCount} questions · {result.totalMarks} marks · {sessionStorage.getItem('currentLanguage')}</p>
-      <p style={{ margin: '1rem 0' }}>You have completed the intelligence profile, textbook reading and Test A.</p>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12 }}>
-        <button className="btn" onClick={() => navigate('/results')}>View intelligence profile</button>
+        <button className="btn" onClick={() => navigate('/results')}>View my progress</button>
         <button className="btn secondary-btn" onClick={() => navigate('/topic-select')}>Choose another topic</button>
       </div>
     </section>

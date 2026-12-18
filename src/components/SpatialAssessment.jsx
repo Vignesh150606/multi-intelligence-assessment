@@ -157,16 +157,16 @@ export default function SpatialAssessment({ user }) {
       {/* Proctored Header & Timer Bar */}
       <div style={{
         width: '100%', maxWidth: '800px', margin: '0 auto 1.5rem auto',
-        background: '#e9ede0',
-        border: '1px solid #cbd5bf', borderRadius: '10px', padding: '1rem 1.5rem',
+        background: '#edf2ff',
+        border: '1px solid #c6d2ea', borderRadius: '10px', padding: '1rem 1.5rem',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         boxShadow: 'none'
       }}>
         <div>
-          <span style={{ fontSize: '0.85rem', color: '#607b6b', fontWeight: 'bold', letterSpacing: '1px', textTransform: 'uppercase' }}>
+          <span style={{ fontSize: '0.85rem', color: '#425fbe', fontWeight: 'bold', letterSpacing: '1px', textTransform: 'uppercase' }}>
              PROCTORED ASSESSMENT MODE
           </span>
-          <h2 style={{ fontSize: '1.3rem', color: '#263c34', margin: '2px 0 0 0', fontWeight: '800' }}>
+          <h2 style={{ fontSize: '1.3rem', color: '#152449', margin: '2px 0 0 0', fontWeight: '800' }}>
             Spatial Intelligence Test
           </h2>
         </div>
@@ -174,11 +174,11 @@ export default function SpatialAssessment({ user }) {
         {/* Timer Display */}
         <div style={{
           background: timeLeft < 120 ? 'rgba(155,81,75,0.2)' : 'rgba(96,123,107,0.15)',
-          border: `1px solid ${timeLeft < 120 ? '#9b514b' : '#607b6b'}`,
+          border: `1px solid ${timeLeft < 120 ? '#9b514b' : '#425fbe'}`,
           borderRadius: '12px', padding: '8px 16px', textAlign: 'center'
         }}>
-          <div style={{ fontSize: '0.75rem', color: timeLeft < 120 ? '#9b514b' : '#697061', fontWeight: 'bold' }}>TIME REMAINING</div>
-          <div style={{ fontSize: '1.4rem', fontWeight: '900', color: timeLeft < 120 ? '#9b514b' : '#607b6b', fontFamily: 'monospace' }}>
+          <div style={{ fontSize: '0.75rem', color: timeLeft < 120 ? '#9b514b' : '#53627e', fontWeight: 'bold' }}>TIME REMAINING</div>
+          <div style={{ fontSize: '1.4rem', fontWeight: '900', color: timeLeft < 120 ? '#9b514b' : '#425fbe', fontFamily: 'monospace' }}>
              {formatTime(timeLeft)}
           </div>
         </div>

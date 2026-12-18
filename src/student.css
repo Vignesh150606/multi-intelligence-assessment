@@ -1,0 +1,157 @@
+/* Shared frame */
+.wrap { width:min(1140px, 100% - 5rem); margin-inline:auto }
+.site-header-inner { padding-block:.9rem }
+.site-header { background:white }
+.site-nav a, .guest-nav a, #launch a { font-weight:600; font-size:.95rem; text-decoration:none }
+.site-nav a[aria-current=page]::after { bottom:-.9rem }
+.site-brand { gap:.55rem }
+.site-account, .auth-form label, .auth-tabs button, .auth-form-card > p { font-size:.91rem }
+.guest-nav, #launch, #launch a { display:flex; align-items:center; gap:2rem }
+.guest-nav a, #launch a { color:var(--text-heading) }
+.guest-nav a:hover, #launch a:hover { color:var(--primary-color) }
+.guest-nav .btn { padding:.6rem 1.2rem }
+.site-footer { max-width:1140px; font-size:.85rem }
+.site-footer span:first-child { font-weight:650; color:var(--text-heading) }
+body:has(.landing), body:has(.hub) { background:white }
+body:has(dialog[open]) { overflow:hidden }
+dialog { position:fixed; margin:auto; width:min(450px, 94%); border:none; border-radius:20px; color:inherit }
+dialog::backdrop { background:#0f193e85 }
+.dismiss { position:absolute; top:12px; right:14px; width:36px; height:36px; border:none; background:transparent; font-size:1.5rem; cursor:pointer }
+.auth-form-card { border:0 }
+.btn { font-size:.96rem; border-radius:12px; font-weight:650 }
+.btn:active:not(:disabled) { transform:scale(.98) }
+button, input { caret-color:var(--primary-color) }
+.site-nav, .hub, .scores { font-variant-numeric:tabular-nums }
+
+/* Welcome */
+.welcome { background:#eff4ff; overflow:hidden; position:relative }
+
+.spread { display:grid; grid-template-columns:1fr 1fr; align-items:center; padding-block:clamp(3.2rem,5vw,4.75rem); position:relative }
+.welcome h1 { font-size:clamp(3.45rem,6.15vw,5.45rem); font-weight:720; letter-spacing:-.04em; line-height:1.02; margin:0 }
+.welcome h1 span { position:relative; color:var(--primary-color) }
+.welcome h1 svg { position:absolute; width:94%; bottom:-.13em; left:0 }
+.welcome p { max-width:440px; margin:2rem 0 1.8rem; font-size:1.13rem; color:#465676; text-wrap:pretty }
+#launch .btn { padding:.95rem 1.55rem; font-size:1.04rem; gap:1rem }
+#launch a { gap:.55rem }
+.book-stack { perspective:900px; width:96%; justify-self:end }
+.book-stack svg { width:100%; display:block; overflow:visible }
+@media (prefers-reduced-motion:no-preference) {
+  .book-stack svg { transform:rotateY(var(--turn,0deg)) rotateX(var(--lift,0deg)); transition:transform .45s ease-out }
+}
+#activities, #guide { padding-block:3.1rem; scroll-margin-top:1rem }
+.wrap h2 { font-size:clamp(1.7rem,2.5vw,2.1rem); margin-bottom:1.55rem }
+#guide { display:grid; grid-template-columns:1fr 2fr; border-top:1px solid var(--card-border) }
+#guide details { grid-column:2; border-bottom:1px solid var(--card-border) }
+#guide summary { cursor:pointer; display:flex; justify-content:space-between; align-items:center; padding:1.2rem 0; font-weight:650; font-size:1.1rem }
+#guide details:first-of-type summary { padding-top:.4rem }
+#guide p { padding-bottom:1.5rem; max-width:60ch }
+#guide details[open] svg, .choices [aria-expanded=true] .action { transform:rotate(180deg) }
+
+/* Assessment selection */
+.Spatial { --tint:#edf2ff; --ink:#3157ce }
+.Linguistic { --tint:#fff3de; --ink:#ab5509 }
+.Musical { --tint:#e2f7f1; --ink:#087562 }
+.choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.4rem; align-items:start }
+.choices button { display:grid; grid-template-columns:1fr auto; text-align:left; background:var(--tint); border:1px solid transparent; padding:1.55rem 1.7rem; border-radius:20px; cursor:pointer; transition:transform .2s,border-color .2s }
+.choices button:hover, .choices button[aria-expanded=true] { border-color:var(--ink); transform:translateY(-3px) }
+.subject-icon { display:grid; place-items:center; background:white; color:var(--ink); width:49px; height:49px; border-radius:15px }
+.action { color:var(--ink); margin-top:.4rem; transition:transform .2s }
+.choices strong { font:650 1.55rem var(--font-display); letter-spacing:-.025em; color:var(--text-heading); margin:1.15rem 0 .25rem }
+.choices small, .choices strong, .choices span:last-of-type { grid-column:1/-1 }
+.choices small { margin-top:1rem; font-weight:650; color:var(--ink) }
+.hub { padding-block:3rem 5rem }
+.hub h1 { overflow-wrap:anywhere; margin-bottom:.6rem }
+.overview, .study-link { display:flex; align-items:center; gap:2rem }
+.overview { justify-content:space-between; background:#eef3ff; border-radius:24px; padding:3rem; margin-bottom:2.4rem }
+.progress-link { text-align:left; cursor:pointer; display:grid; color:var(--primary-color); border:0; background:transparent; min-width:200px; font-weight:650 }
+.progress-link span { display:flex; align-items:center; justify-content:space-between; color:var(--text-heading) }
+progress { width:100%; margin:.65rem 0; border:none; height:10px; background:#d7dff4; border-radius:12px; overflow:hidden; appearance:none }
+progress::-webkit-progress-bar { background:#d7dff4 }
+progress::-webkit-progress-value { background:var(--ink,var(--primary-color)); border-radius:10px }
+progress::-moz-progress-bar { background:var(--ink,var(--primary-color)) }
+.study-link { padding:2rem 0; border-block:1px solid var(--card-border); margin-top:2.8rem; gap:1rem }
+.study-link h3 { margin-bottom:.25rem }
+.study-link button { margin-left:auto }
+.scores { display:grid; grid-template-columns:1fr 1fr; gap:3rem; margin:2.5rem 0 }
+.scores button { display:grid; grid-template-columns:auto 1fr auto; gap:.5rem; align-items:center; width:100%; text-align:left; font-weight:650; padding:1rem; border:1px solid transparent; background:white; border-radius:14px; cursor:pointer }
+.scores button:hover, .scores [aria-pressed=true] { background:var(--tint); color:var(--ink) }
+.scores progress { grid-column:1/-1; margin:.3rem 0 }
+.scores section:last-child { border-radius:22px; background:var(--tint); padding:clamp(1.5rem,4vw,3rem); align-self:center }
+.scores section:last-child h2 { margin:1rem 0 }
+.scores svg, .scores small { color:var(--ink) }
+.scores small { display:block; margin-top:2rem; font-weight:600 }
+
+/* Focused study */
+.assessment-welcome { background:var(--tint); border-color:transparent; border-radius:22px }
+.assessment-welcome .card-icon { color:var(--ink); border:0; background:white }
+.assessment-facts small, .assessment-start p, .back-btn { font-size:.88rem }
+.assessment-intro-heading > p, .assessment-guidelines ul { font-size:1rem }
+.question-card { border-radius:18px; box-shadow:var(--card-shadow) }
+.option-label { min-height:52px; border-radius:12px }
+.option-label.selected .option-text { color:var(--text-heading); font-weight:600 }
+.reading-tools { display:flex; align-items:center; gap:.6rem; margin-bottom:1.4rem; font-weight:600 }
+.reading-tools span { margin-right:auto; color:var(--text-muted) }
+.reading-tools button { cursor:pointer; color:var(--primary-color); background:var(--surface-soft); border:0; border-radius:8px; width:44px; height:44px }
+.reading-tools button:disabled { opacity:.55; cursor:default }
+.reading-page section { color:var(--text-heading) }
+@media(max-width:960px) {
+  .wrap { width:calc(100% - 3rem) }
+  .site-nav a { font-size:.83rem }
+  .choices { gap:.85rem }
+  .choices button { padding:1.2rem }
+  .spread { grid-template-columns:1.1fr 1fr }
+  #launch { gap:1rem }
+  .scores { gap:1.4rem }
+  .overview { padding:2rem }
+}
+@media(max-width:760px) {
+  .site-header-inner { min-height:66px; padding:.7rem 1.1rem; flex-wrap:wrap; gap:.7rem }
+  .site-header-inner:has(.site-nav) { padding-bottom:0 }
+  .site-brand { font-size:1.12rem; gap:.35rem }
+  .site-brand img { width:32px; height:32px }
+  .site-nav { width:100%; order:3; justify-content:space-between; padding:.7rem 0; gap:.35rem }
+  .site-nav a[aria-current=page]::after { bottom:-.7rem }
+  .guest-nav a { display:none }
+  .guest-nav .btn { padding:.45rem .8rem; min-height:40px; font-size:.86rem }
+  .wrap { width:calc(100% - 2.4rem) }
+  .spread, .choices, .scores, #guide { grid-template-columns:1fr }
+  .spread { padding:2.5rem 0 1rem; text-align:center }
+  .welcome h1 { font-size:clamp(2.75rem,12.4vw,4rem) }
+  .welcome p { margin:1.45rem auto; font-size:1rem }
+  #launch { justify-content:center }
+  #launch .btn, #launch a { font-size:.92rem }
+  #launch .btn { padding:.75rem 1rem; gap:.45rem }
+  .book-stack { justify-self:center; width:min(78%,310px); margin-top:1rem }
+
+  #activities, #guide, .hub { padding-block:2rem }
+  #guide details { grid-column:1 }
+  .choices button { grid-template-columns:auto 1fr auto; gap:0 .8rem; padding:1.1rem }
+  .choices .subject-icon { grid-row:1/3; align-self:center }
+  .choices strong, .choices span:last-of-type, .choices small { grid-column:2; margin:0 }
+  .choices strong { font-size:1.25rem }
+  .choices span:last-of-type { font-size:.9rem }
+  .choices .action { grid-area:1/3/3/4; align-self:center; margin:0 }
+  .overview, .study-link { flex-direction:column; align-items:stretch; padding:1.45rem; gap:1.1rem }
+  .study-link { padding-inline:0 }
+  .study-link button { margin-left:0 }
+  .scores { margin:1.5rem 0 }
+  .assessment-welcome h1 { font-size:1.85rem }
+  .assessment-facts strong { font-size:1.1rem }
+  .reading-page .card { padding:1.15rem !important }
+}
+@media(max-width:380px) {
+  .reading-tools { gap:.3rem; font-size:.85rem }
+  .guest-nav svg { display:none }
+  .site-brand { font-size:1rem }
+  .site-nav a { font-size:.75rem }
+  #launch { flex-wrap:wrap }
+}
+.lesson-brief { align-self:flex-start; max-width:63ch; margin-bottom:2rem }
+.topic-page .chapter-grid:has(> :only-child) { grid-template-columns:1fr }
+.topic-page .section-title { margin-bottom:.7rem }
+.topic-page .chapter-card-list { background:#eaf0ff; border-radius:16px }
+.topic-page .chapter-card-list button { border-radius:12px !important }
+.topic-page button { overflow-wrap:anywhere }
+@media(max-width:380px) {
+  .guest-nav .btn { font-size:.78rem; padding:.4rem .6rem }
+}

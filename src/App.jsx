@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import Auth from './components/Auth';
 import DemoStart from './components/DemoStart';
 import Dashboard from './components/Dashboard';
 import SpatialAssessment from './components/SpatialAssessment';
@@ -43,7 +42,7 @@ export default function App() {
       <SiteHeader user={user} onLogout={logout} />
       <main>
         <Routes>
-          <Route path="/" element={user ? <Navigate to="/dashboard" replace /> : cloudflareDemo ? <DemoStart onLogin={login} /> : <Auth onLogin={login} />} />
+          <Route path="/" element={user ? <Navigate to="/dashboard" replace /> : <DemoStart onLogin={login} />} />
           <Route path="/dashboard" element={guard(<Dashboard user={user} />)} />
           <Route path="/spatial" element={guard(<SpatialAssessment user={user} />)} />
           <Route path="/linguistic" element={guard(<LinguisticAssessment user={user} />)} />

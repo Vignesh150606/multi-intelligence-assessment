@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { assessmentApi, cloudflareDemo, loadDemoCurriculum, textbookApi } from '../utils/api';
 
-const TERM_COLORS = { 1: '#425f50', 2: '#52715b', 3: '#787565' };
+const TERM_COLORS = { 1: '#3453df', 2: '#52715b', 3: '#6554a1' };
 const TERM_LABELS = { 1: 'Term 1', 2: 'Term 2', 3: 'Term 3' };
 
 export default function TopicSelect({ user }) {
@@ -167,7 +167,7 @@ export default function TopicSelect({ user }) {
       <div className="page">
         <div className="card" style={{ textAlign: 'center', color: '#9b514b' }}>
           <p> {error}</p>
-          <button className="btn back-btn" onClick={() => navigate('/results')}>← Back to Results</button>
+          <button className="btn back-btn" onClick={() => navigate('/results')}>← My progress</button>
         </div>
       </div>
     );
@@ -184,43 +184,15 @@ export default function TopicSelect({ user }) {
 
   return (
     <div className="page topic-page" style={{ paddingTop: '2rem', maxWidth: '860px' }}>
-      <button className="btn back-btn" onClick={() => navigate('/results')}>← Back to Results</button>
+      <button className="btn back-btn" onClick={() => navigate('/results')}>← My progress</button>
 
-      <h2 className="glow-text section-title" style={{ fontSize: '2.2rem' }}>
-         Choose a Chapter & Topic
-      </h2>
-
-      {/* Dominant Intelligence Banner */}
-      {dominantIntel && (
-        <div className="topic-notice" style={{
-          background: '#eeefe5',
-          border: '1px solid rgba(66,95,80,0.35)',
-          borderRadius: '16px', padding: '1rem 1.5rem',
-          marginBottom: '2rem', width: '100%', textAlign: 'center'
-        }}>
-          <div style={{ fontSize: '1.05rem', color: '#425f50', fontWeight: 700 }}>
-             Your Dominant Intelligence: <span style={{ color: '#787565' }}>{dominantIntel}</span>
-          </div>
-        </div>
-      )}
-
-      {/* Instruction banner */}
-      <div className="topic-notice" style={{
-        background: '#f1eee1', border: '1px solid #c6b993', borderRadius: '14px',
-        padding: '1rem 1.4rem', marginBottom: '2rem', width: '100%'
-      }}>
-        <div style={{ fontWeight: 700, color: '#7a694c', marginBottom: '4px' }}> Important Instructions</div>
-        <ul style={{ margin: 0, paddingLeft: '1.4rem', color: '#736247', fontSize: '0.93rem', lineHeight: '1.7' }}>
-          <li>You will first read the {cloudflareDemo ? 'study notes' : 'textbook content'}, then take <strong>Test A</strong>.</li>
-          <li>Test A has 5 multiple-choice questions and 4 descriptive questions, worth 25 marks in total.</li>
-          <li>Phase 1 finishes after your Test A answers are submitted.</li>
-        </ul>
-      </div>
+      <h1 className="section-title">Class 6 science</h1>
+      <p className="lesson-brief">Choose a topic to read before Test A. The test has 5 multiple-choice and 4 written questions for a total of 25 marks.</p>
 
       {/* Language Selection */}
       <div style={{ width: '100%', marginBottom: '2rem' }}>
-        <h3 style={{ fontSize: '1.1rem', color: '#263c34', marginBottom: '0.8rem', fontFamily: 'var(--font-display)' }}>
-           Select Your Preferred Language
+        <h3 style={{ fontSize: '1.1rem', color: '#152449', marginBottom: '0.8rem', fontFamily: 'var(--font-display)' }}>
+           Reading language
         </h3>
         <div style={{ display: 'flex', gap: '1rem' }}>
           {['English', 'Tamil'].map(lang => (
@@ -231,13 +203,13 @@ export default function TopicSelect({ user }) {
               style={{
                 flex: 1, padding: '0.9rem', borderRadius: '12px', fontWeight: 700,
                 fontSize: '1rem', cursor: 'pointer', transition: 'all 0.2s',
-                border: language === lang ? '2px solid #425f50' : '2px solid #dddfd4',
-                background: language === lang ? '#eef1e8' : 'white',
-                color: language === lang ? '#425f50' : '#697061',
-                boxShadow: language === lang ? '0 0 0 4px rgba(66,95,80,0.15)' : 'none',
+                border: language === lang ? '2px solid #3453df' : '2px solid #dce2f1',
+                background: language === lang ? '#ebf1ff' : 'white',
+                color: language === lang ? '#3453df' : '#53627e',
+                boxShadow: language === lang ? '0 0 0 4px rgba(52,83,223,0.15)' : 'none',
               }}
             >
-              {lang === 'English' ? ' English' : ' Tamil'}
+              {lang === 'English' ? ' English' : ' தமிழ்'}
             </button>
           ))}
         </div>
@@ -245,10 +217,10 @@ export default function TopicSelect({ user }) {
 
       {/* Topic Cards by Term */}
       <div ref={chapterListRef} style={{ width: '100%', scrollMarginTop: 20 }}>
-        <h3 style={{ fontSize: '1.1rem', color: '#263c34', marginBottom: '1.2rem', fontFamily: 'var(--font-display)' }}>
-           1. Select a Class 6 Science Chapter
+        <h3 style={{ fontSize: '1.1rem', color: '#152449', marginBottom: '1.2rem', fontFamily: 'var(--font-display)' }}>
+           1. Choose a chapter
         </h3>
-        <div className="chapter-grid">{[1, 2, 3].map(term => (
+        <div className="chapter-grid">{[1, 2, 3].filter(term => grouped[term]?.length).map(term => (
           <div key={term} className="chapter-card-list">
             <div style={{
               display: 'inline-flex', alignItems: 'center', gap: '8px',
@@ -272,7 +244,7 @@ export default function TopicSelect({ user }) {
                       padding: '1rem 1.3rem', borderRadius: '14px', cursor: 'pointer',
                       transition: 'all 0.2s ease', display: 'flex', alignItems: 'center', gap: '1rem',
                       width: '100%', textAlign: 'left', fontFamily: 'inherit',
-                      border: isSelected ? `2px solid ${TERM_COLORS[term]}` : '2px solid #dddfd4',
+                      border: isSelected ? `2px solid ${TERM_COLORS[term]}` : '2px solid #dce2f1',
                       background: isSelected ? `${TERM_COLORS[term]}10` : 'white',
                       boxShadow: isSelected ? `0 0 0 3px ${TERM_COLORS[term]}25` : '0 1px 3px rgba(0,0,0,0.05)',
                     }}
@@ -287,8 +259,8 @@ export default function TopicSelect({ user }) {
                       {topic.chapter}
                     </div>
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 600, color: '#263c34', fontSize: '1rem' }}>{title}</div>
-                      <div style={{ fontSize: '0.82rem', color: '#697061', marginTop: '2px' }}>
+                      <div style={{ fontWeight: 600, color: '#152449', fontSize: '1rem' }}>{title}</div>
+                      <div style={{ fontSize: '0.82rem', color: '#53627e', marginTop: '2px' }}>
                         Chapter {topic.chapter}
                       </div>
                     </div>
@@ -304,11 +276,11 @@ export default function TopicSelect({ user }) {
       </div>
 
       {selectedTopic && (
-        <section ref={topicSectionRef} aria-labelledby="chapter-topics-title" style={{ width: '100%', marginTop: '1.5rem', padding: '1.5rem', background: '#f5f4ee', border: '1px solid #c6cdbd', borderRadius: 16, scrollMarginTop: 20 }}>
-          <h3 id="chapter-topics-title" style={{ color: '#263c34', marginBottom: 8 }}>
+        <section ref={topicSectionRef} aria-labelledby="chapter-topics-title" style={{ width: '100%', marginTop: '1.5rem', padding: '1.5rem', background: '#f6f8fe', border: '1px solid #c6cdbd', borderRadius: 16, scrollMarginTop: 20 }}>
+          <h3 id="chapter-topics-title" style={{ color: '#152449', marginBottom: 8 }}>
             2. Choose a topic in {language === 'English' ? selectedTopic.titleEn : selectedTopic.titleTa}
           </h3>
-          <p style={{ color: '#697061', marginBottom: 16 }}>Select one textbook topic to study and practise.</p>
+          <p style={{ color: '#53627e', marginBottom: 16 }}>Select one textbook topic to study and practise.</p>
           <button type="button" className="btn back-btn" onClick={() => chapterListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Choose another chapter ↑</button>
           {loadingSubtopics && <p role="status">Reading chapter topics from your textbook…</p>}
           {sectionError && <p role="alert" style={{ color: '#8c4740' }}>{sectionError}</p>}
@@ -318,11 +290,11 @@ export default function TopicSelect({ user }) {
               <button type="button" key={section.key} aria-pressed={selectedSubtopic?.key === section.key}
                 onClick={() => setSelectedSubtopic(section)}
                 style={{ padding: 16, textAlign: 'left', font: 'inherit', cursor: 'pointer', borderRadius: 12,
-                  border: selectedSubtopic?.key === section.key ? '2px solid #425f50' : '2px solid #dddfd4',
-                  background: selectedSubtopic?.key === section.key ? '#eef1e8' : '#fff', color: '#263c34' }}>
+                  border: selectedSubtopic?.key === section.key ? '2px solid #3453df' : '2px solid #dce2f1',
+                  background: selectedSubtopic?.key === section.key ? '#ebf1ff' : '#fff', color: '#152449' }}>
                 <strong>{section.key} · {section.title}</strong>
                 {section.page_start != null && section.page_end != null && (
-                  <span style={{ display: 'block', color: '#697061', fontSize: '.85rem', marginTop: 6 }}>Textbook PDF pages {section.page_start}–{section.page_end}</span>
+                  <span style={{ display: 'block', color: '#53627e', fontSize: '.85rem', marginTop: 6 }}>Textbook PDF pages {section.page_start}–{section.page_end}</span>
                 )}
               </button>
             ))}
@@ -339,7 +311,7 @@ export default function TopicSelect({ user }) {
             disabled={creating}
             style={{
               width: '100%', padding: '1.1rem', borderRadius: '14px', border: 'none',
-              background: '#425f50',
+              background: '#3453df',
               color: 'white', fontWeight: 800, fontSize: '1.1rem', cursor: 'pointer',
               boxShadow: 'none', transition: 'all 0.2s',
               opacity: creating ? 0.7 : 1,
@@ -352,8 +324,8 @@ export default function TopicSelect({ user }) {
           </button>
         ) : (
           <div style={{
-            textAlign: 'center', padding: '1rem', color: '#697061',
-            border: '2px dashed #dddfd4', borderRadius: '14px', fontSize: '0.95rem'
+            textAlign: 'center', padding: '1rem', color: '#53627e',
+            border: '2px dashed #dce2f1', borderRadius: '14px', fontSize: '0.95rem'
           }}>
              {selectedTopic ? 'Choose a topic within your chapter to continue' : 'Select a chapter, then choose a topic to continue'}
           </div>

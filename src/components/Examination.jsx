@@ -211,7 +211,7 @@ export default function Examination() {
           <h2 className="glow-text">
             Preparing Test A...
           </h2>
-          <p style={{ color: '#697061', maxWidth: '500px', margin: '0 auto' }}>
+          <p style={{ color: '#53627e', maxWidth: '500px', margin: '0 auto' }}>
             Preparing your questions…
           </p>
         </div>
@@ -224,7 +224,7 @@ export default function Examination() {
       <div className="page" style={{ paddingTop: '2rem' }}>
         <div className="card" style={{ textAlign: 'center', color: '#9b514b' }}>
           <h3>Examination Load Error</h3>
-          <p style={{ color: '#697061' }}>{error}</p>
+          <p style={{ color: '#53627e' }}>{error}</p>
           <button className="btn back-btn" style={{ marginTop: '1.5rem' }}
             onClick={() => navigate('/topic-select')}>
             ← Go Back
@@ -260,25 +260,25 @@ export default function Examination() {
 
       {/* Header */}
       <div style={{
-        width: '100%', background: '#e9ede0',
+        width: '100%', background: '#edf2ff',
         borderRadius: '10px', padding: '1.5rem',
-        border: '2px solid #607b6b',
-        marginBottom: '2rem', color: '#263c34',
+        border: '2px solid #425fbe',
+        marginBottom: '2rem', color: '#152449',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem'
       }}>
         <div>
           <div style={{ fontSize: '0.8rem', fontWeight: 700, letterSpacing: '1px', textTransform: 'uppercase',
-            color: '#607b6b', marginBottom: '4px' }}>
+            color: '#425fbe', marginBottom: '4px' }}>
             Test A — Baseline Examination
           </div>
-          <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#263c34' }}>{topicTitle}</div>
-          <div style={{ fontSize: '0.85rem', color: '#697061', marginTop: '6px' }}>
+          <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#152449' }}>{topicTitle}</div>
+          <div style={{ fontSize: '0.85rem', color: '#53627e', marginTop: '6px' }}>
             Language: {language} · {questions.length} questions · {totalMarks} total marks
             <br />Time remaining: {Math.floor(protocol.timeLeft / 60)}:{String(protocol.timeLeft % 60).padStart(2, '0')} · Departures: {protocol.warningCount}/3
           </div>
         </div>
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: '0.82rem', color: '#697061' }}>Answered</div>
+          <div style={{ fontSize: '0.82rem', color: '#53627e' }}>Answered</div>
           <div style={{ fontSize: '1.8rem', fontWeight: 900,
             color: answeredCount === questions.length ? '#7d9875' : '#857455' }}>
             {answeredCount}/{questions.length}
@@ -299,8 +299,8 @@ export default function Examination() {
       {/* MCQ Section */}
       {mcqQuestions.length > 0 && (
         <div style={{ width: '100%', marginBottom: '2rem' }}>
-          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem', color: '#263c34',
-            borderBottom: '2px solid #425f50', paddingBottom: '8px', marginBottom: '1.2rem' }}>
+          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem', color: '#152449',
+            borderBottom: '2px solid #3453df', paddingBottom: '8px', marginBottom: '1.2rem' }}>
             Section A — Multiple Choice Questions (1 mark each)
           </h3>
           {mcqQuestions.map((q, sectionIdx) => {
@@ -338,15 +338,15 @@ export default function Examination() {
       {/* Descriptive Section */}
       {descQuestions.length > 0 && (
         <div style={{ width: '100%', marginBottom: '2rem' }}>
-          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem', color: '#263c34',
-            borderBottom: '2px solid #787565', paddingBottom: '8px', marginBottom: '1.2rem' }}>
+          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem', color: '#152449',
+            borderBottom: '2px solid #6554a1', paddingBottom: '8px', marginBottom: '1.2rem' }}>
             Section B — Descriptive Questions (5 marks each)
           </h3>
           {descQuestions.map((q, sectionIdx) => {
             const globalIdx = questions.indexOf(q);
             return (
               <div key={globalIdx} className="question-card" style={{ marginBottom: '1.2rem' }}>
-                <div className="weight-badge" style={{ background: '#f0eee5', color: '#787565', borderColor: '#d3ceb9' }}>
+                <div className="weight-badge" style={{ background: '#f0eee5', color: '#6554a1', borderColor: '#d3ceb9' }}>
                   5 marks
                 </div>
                 <div className="question-text" style={{ fontSize: '1.05rem', paddingRight: '80px' }}>
@@ -359,13 +359,13 @@ export default function Examination() {
                   rows={8}
                   style={{
                     width: '100%', padding: '0.9rem', borderRadius: '10px',
-                    border: '1.5px solid #dddfd4',
-                    fontSize: '1rem', outline: 'none', resize: 'vertical', color: '#35443e',
-                    background: '#f5f4ee', lineHeight: '1.7',
+                    border: '1.5px solid #dce2f1',
+                    fontSize: '1rem', outline: 'none', resize: 'vertical', color: '#304059',
+                    background: '#f6f8fe', lineHeight: '1.7',
                     fontFamily: language === 'Tamil' ? "'Noto Sans Tamil', sans-serif" : 'inherit'
                   }}
-                  onFocus={e => e.target.style.borderColor = '#787565'}
-                  onBlur={e => e.target.style.borderColor = '#dddfd4'}
+                  onFocus={e => e.target.style.borderColor = '#6554a1'}
+                  onBlur={e => e.target.style.borderColor = '#dce2f1'}
                 />
               </div>
             );
@@ -390,7 +390,7 @@ export default function Examination() {
           className="btn primary-btn"
           style={{
             width: '100%', fontSize: '1.1rem',
-            background: submitting ? '#697061' : '#425f50',
+            background: submitting ? '#53627e' : '#3453df',
             opacity: (!allAnswered() && !submitting) ? 0.5 : 1,
             cursor: (!allAnswered() && !submitting) ? 'not-allowed' : 'pointer',
           }}

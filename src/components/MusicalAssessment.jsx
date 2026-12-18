@@ -104,27 +104,27 @@ export default function MusicalAssessment({ user }) {
       {/* Proctored Header & Timer Bar */}
       <div style={{
         width: '100%', maxWidth: '800px', margin: '0 auto 1.5rem auto',
-        background: '#e9ede0',
-        border: '1px solid #cbd5bf', borderRadius: '10px', padding: '1rem 1.5rem',
+        background: '#edf2ff',
+        border: '1px solid #c6d2ea', borderRadius: '10px', padding: '1rem 1.5rem',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         boxShadow: 'none'
       }}>
         <div>
-          <span style={{ fontSize: '0.85rem', color: '#607b6b', fontWeight: 'bold', letterSpacing: '1px', textTransform: 'uppercase' }}>
+          <span style={{ fontSize: '0.85rem', color: '#425fbe', fontWeight: 'bold', letterSpacing: '1px', textTransform: 'uppercase' }}>
              PROCTORED ASSESSMENT MODE
           </span>
-          <h2 style={{ fontSize: '1.3rem', color: '#263c34', margin: '2px 0 0 0', fontWeight: '800' }}>
+          <h2 style={{ fontSize: '1.3rem', color: '#152449', margin: '2px 0 0 0', fontWeight: '800' }}>
             Musical Intelligence Test
           </h2>
         </div>
 
         <div style={{
           background: timeLeft < 120 ? 'rgba(155,81,75,0.2)' : 'rgba(96,123,107,0.15)',
-          border: `1px solid ${timeLeft < 120 ? '#9b514b' : '#607b6b'}`,
+          border: `1px solid ${timeLeft < 120 ? '#9b514b' : '#425fbe'}`,
           borderRadius: '12px', padding: '8px 16px', textAlign: 'center'
         }}>
-          <div style={{ fontSize: '0.75rem', color: timeLeft < 120 ? '#9b514b' : '#697061', fontWeight: 'bold' }}>TIME REMAINING</div>
-          <div style={{ fontSize: '1.4rem', fontWeight: '900', color: timeLeft < 120 ? '#9b514b' : '#607b6b', fontFamily: 'monospace' }}>
+          <div style={{ fontSize: '0.75rem', color: timeLeft < 120 ? '#9b514b' : '#53627e', fontWeight: 'bold' }}>TIME REMAINING</div>
+          <div style={{ fontSize: '1.4rem', fontWeight: '900', color: timeLeft < 120 ? '#9b514b' : '#425fbe', fontFamily: 'monospace' }}>
              {formatTime(timeLeft)}
           </div>
         </div>
@@ -140,7 +140,7 @@ export default function MusicalAssessment({ user }) {
             <p style={{ marginBottom: '1rem' }}>Welcome to the Musical Intelligence Assessment. This test contains a total of <strong>20 questions</strong> across three distinct sections.</p>
             <p style={{ marginBottom: '1.5rem' }}>In this first section, you will hear melodies that may contain an <strong>unusual delay</strong>.
             For each melody, you will be asked to answer:</p>
-            <blockquote style={{ background: '#f5f4ee', padding: '1.5rem', borderLeft: '5px solid var(--primary-color)', fontStyle: 'italic', marginBottom: '1.5rem', borderRadius: '8px', fontSize: '1.2rem', fontWeight: '500', color: '#263c34' }}>
+            <blockquote style={{ background: '#f6f8fe', padding: '1.5rem', borderLeft: '1px solid var(--card-border)', fontStyle: 'italic', marginBottom: '1.5rem', borderRadius: '8px', fontSize: '1.2rem', fontWeight: '500', color: '#152449' }}>
               "Do you think this melody contains an unusual delay?"
             </blockquote>
             <p>We will provide two practice examples before starting the 8-question test for this section. First, a melody that does <strong>not</strong> contain a delay. Then, a melody that <strong>does</strong>.</p>
@@ -156,10 +156,10 @@ export default function MusicalAssessment({ user }) {
           <div style={{ textAlign: 'center', color: 'var(--text-main)', fontSize: '1.1rem', marginBottom: '2rem' }}>
             <p>Listen below. Because this is an example that <strong>does not</strong> contain an unusual delay, you should answer "No".</p>
           </div>
-          <div className="player-container" style={{ margin: '0 auto 2rem auto', background: '#f5f4ee', boxShadow: 'none', border: '2px dashed var(--card-border)' }}>
+          <div className="player-container" style={{ margin: '0 auto 2rem auto', background: '#f6f8fe', boxShadow: 'none', border: '2px dashed var(--card-border)' }}>
             <audio id="s1-ex1" controls className="styled-player" src="/musical/not_delayed/d18.mp3" style={{ width: '100%' }} onEnded={() => setAudioEnded(true)} onError={() => setAudioEnded(true)} />
           </div>
-          <div className="question-card" style={{ background: '#f5f4ee' }}>
+          <div className="question-card" style={{ background: '#f6f8fe' }}>
             <div className="question-text">Do you think this melody contains an unusual delay?</div>
             <div className="options-container">
               <label className={`option-label ${exampleAnswer === 'Yes' ? 'selected' : ''}`}><input type="radio" className="option-input" onChange={() => setExampleAnswer('Yes')} checked={exampleAnswer === 'Yes'} /><div className="custom-radio"></div><span className="option-text">Yes</span></label>
@@ -187,10 +187,10 @@ export default function MusicalAssessment({ user }) {
           <div style={{ textAlign: 'center', color: 'var(--text-main)', fontSize: '1.1rem', marginBottom: '2rem' }}>
             <p>Listen below. Because this second example <strong>does</strong> contain an unusual delay, you should answer "Yes".</p>
           </div>
-          <div className="player-container" style={{ margin: '0 auto 2rem auto', background: '#f5f4ee', boxShadow: 'none', border: '2px dashed var(--card-border)' }}>
+          <div className="player-container" style={{ margin: '0 auto 2rem auto', background: '#f6f8fe', boxShadow: 'none', border: '2px dashed var(--card-border)' }}>
             <audio id="s1-ex2" controls className="styled-player" src="/musical/delayed/d3.mp3" style={{ width: '100%' }} onEnded={() => setAudioEnded(true)} onError={() => setAudioEnded(true)} />
           </div>
-          <div className="question-card" style={{ background: '#f5f4ee' }}>
+          <div className="question-card" style={{ background: '#f6f8fe' }}>
             <div className="question-text">Do you think this melody contains an unusual delay?</div>
             <div className="options-container">
               <label className={`option-label ${exampleAnswer === 'Yes' ? 'selected' : ''}`}><input type="radio" className="option-input" onChange={() => setExampleAnswer('Yes')} checked={exampleAnswer === 'Yes'} /><div className="custom-radio"></div><span className="option-text">Yes</span></label>
@@ -215,10 +215,10 @@ export default function MusicalAssessment({ user }) {
       {step === 3 && sec1Questions.length > 0 && (
         <div className="card mt-4" style={{ maxWidth: '800px' }}>
           <h2 className="glow-text section-title" style={{ textAlign: 'center' }}>Section 1: Question {currentQ1 + 1} of 8</h2>
-          <div className="player-container" style={{ margin: '0 auto 2rem auto', background: '#f5f4ee', boxShadow: 'none', border: '2px dashed var(--card-border)' }}>
+          <div className="player-container" style={{ margin: '0 auto 2rem auto', background: '#f6f8fe', boxShadow: 'none', border: '2px dashed var(--card-border)' }}>
             <audio key={sec1Questions[currentQ1].file} controls className="styled-player" src={sec1Questions[currentQ1].file} style={{ width: '100%' }} onEnded={() => setAudioEnded(true)} onError={() => setAudioEnded(true)} />
           </div>
-          <div className="question-card" style={{ background: '#f5f4ee' }}>
+          <div className="question-card" style={{ background: '#f6f8fe' }}>
             <div className="question-text">Do you think this melody contains an unusual delay?</div>
             <div className="options-container">
               <label className={`option-label ${exampleAnswer === 'Yes' ? 'selected' : ''}`}><input type="radio" className="option-input" onChange={() => setExampleAnswer('Yes')} checked={exampleAnswer === 'Yes'} /><div className="custom-radio"></div><span className="option-text">Yes</span></label>
@@ -243,7 +243,7 @@ export default function MusicalAssessment({ user }) {
           <div style={{ textAlign: 'left', lineHeight: '1.8', fontSize: '1.1rem', color: 'var(--text-main)', padding: '0 1rem' }}>
             <p style={{ marginBottom: '1.5rem' }}>Excellent job completing Section 1! Your current score is saved (<strong>{score1}/8</strong>).</p>
             <p style={{ marginBottom: '1.5rem' }}>In <strong>Section 2</strong>, you will hear <u>two melodies played sequentially in a single audio file</u>. You need to carefully determine whether they are the same melodies, or if they are different.</p>
-            <blockquote style={{ background: '#f5f4ee', padding: '1.5rem', borderLeft: '5px solid var(--primary-color)', fontStyle: 'italic', marginBottom: '1.5rem', borderRadius: '8px', fontSize: '1.2rem', fontWeight: '500', color: '#263c34' }}>
+            <blockquote style={{ background: '#f6f8fe', padding: '1.5rem', borderLeft: '1px solid var(--card-border)', fontStyle: 'italic', marginBottom: '1.5rem', borderRadius: '8px', fontSize: '1.2rem', fontWeight: '500', color: '#152449' }}>
               "Are these two melodies the SAME or DIFFERENT?"
             </blockquote>
             <p>We will provide two practice examples before starting the 7-question test. First, an example of the <strong>Same</strong>. Then, an example of <strong>Different</strong>.</p>
@@ -257,10 +257,10 @@ export default function MusicalAssessment({ user }) {
         <div className="card mt-4" style={{ maxWidth: '800px' }}>
           <h2 className="glow-text section-title" style={{ textAlign: 'center' }}>Section 2: Practice Example 1 (Same)</h2>
           <div style={{ textAlign: 'center', color: 'var(--text-main)', fontSize: '1.1rem', marginBottom: '2rem' }}><p>Because this is the <strong>Same Melodies</strong> example, you should answer "Same".</p></div>
-          <div className="player-container" style={{ margin: '0 auto 2rem auto', background: '#f5f4ee', boxShadow: 'none', border: '2px dashed var(--card-border)' }}>
+          <div className="player-container" style={{ margin: '0 auto 2rem auto', background: '#f6f8fe', boxShadow: 'none', border: '2px dashed var(--card-border)' }}>
             <audio id="s2-ex1" controls className="styled-player" src="/musical/same/4tht questions.mp3.mpeg" style={{ width: '100%' }} onEnded={() => setAudioEnded(true)} onError={() => setAudioEnded(true)} />
           </div>
-          <div className="question-card" style={{ background: '#f5f4ee' }}>
+          <div className="question-card" style={{ background: '#f6f8fe' }}>
             <div className="question-text">Are these two melodies the SAME or DIFFERENT?</div>
             <div className="options-container">
               <label className={`option-label ${exampleAnswer === 'Same' ? 'selected' : ''}`}><input type="radio" className="option-input" onChange={() => setExampleAnswer('Same')} checked={exampleAnswer === 'Same'} /><div className="custom-radio"></div><span className="option-text">Same Melodies</span></label>
@@ -286,10 +286,10 @@ export default function MusicalAssessment({ user }) {
         <div className="card mt-4" style={{ maxWidth: '800px' }}>
           <h2 className="glow-text section-title" style={{ textAlign: 'center' }}>Section 2: Practice Example 2 (Not Same)</h2>
           <div style={{ textAlign: 'center', color: 'var(--text-main)', fontSize: '1.1rem', marginBottom: '2rem' }}><p>Because this is the <strong>Not Same Melodies</strong> example, you should answer "Different".</p></div>
-          <div className="player-container" style={{ margin: '0 auto 2rem auto', background: '#f5f4ee', boxShadow: 'none', border: '2px dashed var(--card-border)' }}>
+          <div className="player-container" style={{ margin: '0 auto 2rem auto', background: '#f6f8fe', boxShadow: 'none', border: '2px dashed var(--card-border)' }}>
             <audio id="s2-ex2" controls className="styled-player" src="/musical/notsame/5th questions.mp3.mpeg" style={{ width: '100%' }} onEnded={() => setAudioEnded(true)} onError={() => setAudioEnded(true)} />
           </div>
-          <div className="question-card" style={{ background: '#f5f4ee' }}>
+          <div className="question-card" style={{ background: '#f6f8fe' }}>
             <div className="question-text">Are these two melodies the SAME or DIFFERENT?</div>
             <div className="options-container">
               <label className={`option-label ${exampleAnswer === 'Same' ? 'selected' : ''}`}><input type="radio" className="option-input" onChange={() => setExampleAnswer('Same')} checked={exampleAnswer === 'Same'} /><div className="custom-radio"></div><span className="option-text">Same Melodies</span></label>
@@ -314,10 +314,10 @@ export default function MusicalAssessment({ user }) {
       {step === 7 && sec2Questions.length > 0 && (
         <div className="card mt-4" style={{ maxWidth: '800px' }}>
           <h2 className="glow-text section-title" style={{ textAlign: 'center' }}>Section 2: Question {currentQ2 + 1} of 7</h2>
-          <div className="player-container" style={{ margin: '0 auto 2rem auto', background: '#f5f4ee', boxShadow: 'none', border: '2px dashed var(--card-border)' }}>
+          <div className="player-container" style={{ margin: '0 auto 2rem auto', background: '#f6f8fe', boxShadow: 'none', border: '2px dashed var(--card-border)' }}>
             <audio key={sec2Questions[currentQ2].file} controls className="styled-player" src={sec2Questions[currentQ2].file} style={{ width: '100%' }} onEnded={() => setAudioEnded(true)} onError={() => setAudioEnded(true)} />
           </div>
-          <div className="question-card" style={{ background: '#f5f4ee' }}>
+          <div className="question-card" style={{ background: '#f6f8fe' }}>
             <div className="question-text">Are these two melodies the SAME or DIFFERENT?</div>
             <div className="options-container">
               <label className={`option-label ${exampleAnswer === 'Same' ? 'selected' : ''}`}><input type="radio" className="option-input" onChange={() => setExampleAnswer('Same')} checked={exampleAnswer === 'Same'} /><div className="custom-radio"></div><span className="option-text">Same Melodies</span></label>
@@ -342,7 +342,7 @@ export default function MusicalAssessment({ user }) {
           <div style={{ textAlign: 'left', lineHeight: '1.8', fontSize: '1.1rem', color: 'var(--text-main)', padding: '0 1rem' }}>
             <p style={{ marginBottom: '1.5rem' }}>Section 2 complete! Your combined score is tracking correctly (<strong>{score1 + score2}/15</strong>).</p>
             <p style={{ marginBottom: '1.5rem' }}>In this <strong>final section</strong>, you will hear a file containing two clips. Your task is to listen closely to both and decide which clip had beeps that were the <strong>most on the beat</strong>.</p>
-            <blockquote style={{ background: '#f5f4ee', padding: '1.5rem', borderLeft: '5px solid var(--primary-color)', fontStyle: 'italic', marginBottom: '1.5rem', borderRadius: '8px', fontSize: '1.2rem', fontWeight: '500', color: '#263c34' }}>
+            <blockquote style={{ background: '#f6f8fe', padding: '1.5rem', borderLeft: '1px solid var(--card-border)', fontStyle: 'italic', marginBottom: '1.5rem', borderRadius: '8px', fontSize: '1.2rem', fontWeight: '500', color: '#152449' }}>
               "Which clip had the better beeps on the beat?"
             </blockquote>
             <p>First, an example where the <strong>First</strong> clip is better, then an example where the <strong>Second</strong> clip is better. Finally, we'll dive into the final 5 questions to complete your 20-question test!</p>
@@ -356,10 +356,10 @@ export default function MusicalAssessment({ user }) {
         <div className="card mt-4" style={{ maxWidth: '800px' }}>
           <h2 className="glow-text section-title" style={{ textAlign: 'center' }}>Section 3: Practice Example 1 (First Beat is Better)</h2>
           <div style={{ textAlign: 'center', color: 'var(--text-main)', fontSize: '1.1rem', marginBottom: '2rem' }}><p>In this file, the <strong>first</strong> clip has beeps that are more on the beat. You should answer "First Clip".</p></div>
-          <div className="player-container" style={{ margin: '0 auto 2rem auto', background: '#f5f4ee', boxShadow: 'none', border: '2px dashed var(--card-border)' }}>
+          <div className="player-container" style={{ margin: '0 auto 2rem auto', background: '#f6f8fe', boxShadow: 'none', border: '2px dashed var(--card-border)' }}>
             <audio id="s3-ex1" controls className="styled-player" src="/musical/first/t11.mp3" style={{ width: '100%' }} onEnded={() => setAudioEnded(true)} onError={() => setAudioEnded(true)} />
           </div>
-          <div className="question-card" style={{ background: '#f5f4ee' }}>
+          <div className="question-card" style={{ background: '#f6f8fe' }}>
             <div className="question-text">Which clip had beeps that were the most on the beat?</div>
             <div className="options-container">
               <label className={`option-label ${exampleAnswer === 'First' ? 'selected' : ''}`}><input type="radio" className="option-input" onChange={() => setExampleAnswer('First')} checked={exampleAnswer === 'First'} /><div className="custom-radio"></div><span className="option-text">First Clip</span></label>
@@ -385,10 +385,10 @@ export default function MusicalAssessment({ user }) {
         <div className="card mt-4" style={{ maxWidth: '800px' }}>
           <h2 className="glow-text section-title" style={{ textAlign: 'center' }}>Section 3: Practice Example 2 (Second Beat is Better)</h2>
           <div style={{ textAlign: 'center', color: 'var(--text-main)', fontSize: '1.1rem', marginBottom: '2rem' }}><p>In this file, the <strong>second</strong> clip has beeps that are more on the beat. You should answer "Second Clip".</p></div>
-          <div className="player-container" style={{ margin: '0 auto 2rem auto', background: '#f5f4ee', boxShadow: 'none', border: '2px dashed var(--card-border)' }}>
+          <div className="player-container" style={{ margin: '0 auto 2rem auto', background: '#f6f8fe', boxShadow: 'none', border: '2px dashed var(--card-border)' }}>
             <audio id="s3-ex2" controls className="styled-player" src="/musical/second/t10.mp3" style={{ width: '100%' }} onEnded={() => setAudioEnded(true)} onError={() => setAudioEnded(true)} />
           </div>
-          <div className="question-card" style={{ background: '#f5f4ee' }}>
+          <div className="question-card" style={{ background: '#f6f8fe' }}>
             <div className="question-text">Which clip had beeps that were the most on the beat?</div>
             <div className="options-container">
               <label className={`option-label ${exampleAnswer === 'First' ? 'selected' : ''}`}><input type="radio" className="option-input" onChange={() => setExampleAnswer('First')} checked={exampleAnswer === 'First'} /><div className="custom-radio"></div><span className="option-text">First Clip</span></label>
@@ -413,10 +413,10 @@ export default function MusicalAssessment({ user }) {
       {step === 11 && sec3Questions.length > 0 && (
         <div className="card mt-4" style={{ maxWidth: '800px' }}>
           <h2 className="glow-text section-title" style={{ textAlign: 'center' }}>Section 3: Question {currentQ3 + 1} of 5</h2>
-          <div className="player-container" style={{ margin: '0 auto 2rem auto', background: '#f5f4ee', boxShadow: 'none', border: '2px dashed var(--card-border)' }}>
+          <div className="player-container" style={{ margin: '0 auto 2rem auto', background: '#f6f8fe', boxShadow: 'none', border: '2px dashed var(--card-border)' }}>
             <audio key={sec3Questions[currentQ3].file} controls className="styled-player" src={sec3Questions[currentQ3].file} style={{ width: '100%' }} onEnded={() => setAudioEnded(true)} onError={() => setAudioEnded(true)} />
           </div>
-          <div className="question-card" style={{ background: '#f5f4ee' }}>
+          <div className="question-card" style={{ background: '#f6f8fe' }}>
             <div className="question-text">Which clip had beeps that were the most on the beat?</div>
             <div className="options-container">
               <label className={`option-label ${exampleAnswer === 'First' ? 'selected' : ''}`}><input type="radio" className="option-input" onChange={() => setExampleAnswer('First')} checked={exampleAnswer === 'First'} /><div className="custom-radio"></div><span className="option-text">First Clip</span></label>
@@ -438,7 +438,7 @@ export default function MusicalAssessment({ user }) {
       {step === 12 && (
          <div className="card mt-4 text-center">
             <h2 className="glow-text section-title" style={{ fontSize: '2.5rem' }}>Assessment Completed!</h2>
-            <div style={{ background: '#f5f4ee', padding: '2rem', borderRadius: '12px', border: '1px solid var(--card-border)', marginBottom: '2rem' }}>
+            <div style={{ background: '#f6f8fe', padding: '2rem', borderRadius: '12px', border: '1px solid var(--card-border)', marginBottom: '2rem' }}>
                  <p style={{ color: 'var(--text-main)', fontSize: '1.2rem', marginTop: '0.5rem' }}>Section 1: {score1} / 8</p>
                  <p style={{ color: 'var(--text-main)', fontSize: '1.2rem', marginTop: '0.5rem' }}>Section 2: {score2} / 7</p>
                  <p style={{ color: 'var(--text-main)', fontSize: '1.2rem', marginTop: '0.5rem' }}>Section 3: {score3} / 5</p>

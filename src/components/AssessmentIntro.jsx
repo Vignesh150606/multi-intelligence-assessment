@@ -5,11 +5,11 @@ import AssessmentRules from './AssessmentRules';
 export default function AssessmentIntro({ type, minutes, questions, onStart }) {
   const navigate = useNavigate();
   const Icon = type === 'Spatial' ? Compass : type === 'Musical' ? Music2 : BookOpen;
-  const description = type === 'Spatial' ? 'Watch the concept videos, then answer the questions using your visual understanding.' : type === 'Musical' ? 'Listen closely to the melodies and rhythms across three short audio sections.' : 'Explore words, vocabulary and verbal analogies at your own pace within the time limit.';
+  const description = type === 'Spatial' ? 'Watch the concept videos, then answer the questions using your visual understanding.' : type === 'Musical' ? 'Listen closely to the melodies and rhythms across three short audio sections.' : 'Choose words that match in meaning and work out how pairs of words are connected.';
   return <div className="page assessment-intro">
     <button className="btn back-btn" data-assessment-navigation onClick={() => navigate('/dashboard')}><ChevronLeft size={15} /> Dashboard</button>
-    <section className="assessment-welcome">
-      <div className="assessment-intro-heading"><span className="card-icon"><Icon size={28} strokeWidth={1.2} /></span><span className="eyebrow">Discover your strengths</span><h1>{type} intelligence.</h1><p>{description}</p></div>
+    <section className={`assessment-welcome ${type}`}>
+      <div className="assessment-intro-heading"><span className="card-icon"><Icon size={28} strokeWidth={1.2} /></span><h1>{type} assessment</h1><p>{description}</p></div>
       <div className="assessment-facts"><span><Clock3 size={17} strokeWidth={1.4} /><strong>{minutes} minutes</strong><small>Time to complete</small></span><span><BookOpen size={17} strokeWidth={1.4} /><strong>{questions} questions</strong><small>Work independently</small></span></div>
     </section>
     <section className="card assessment-guidelines"><div className="assessment-guidelines-title"><ShieldCheck size={21} strokeWidth={1.3} /><h2>Before you begin</h2></div>

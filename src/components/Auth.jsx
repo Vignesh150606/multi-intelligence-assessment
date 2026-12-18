@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, BookOpen, Compass, Leaf, Music2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 export default function Auth({ onLogin }) {
   const [isLogin, setIsLogin] = useState(true);
@@ -77,21 +77,8 @@ export default function Auth({ onLogin }) {
   const fieldError = name => errors[name] && <p className="field-error" role="alert">{errors[name]}</p>;
 
   return (
-    <div className="page auth-page" id="page-login">
-      <section className="auth-intro" aria-labelledby="welcome-heading">
-        <span className="eyebrow">A different way to discover</span>
-        <h1 id="welcome-heading">Every mind has<br />its own <em>way.</em></h1>
-        <p>Discover how you learn best. Explore your strengths through words, visuals and music, then make every lesson your own.</p>
-        <div className="learning-art" aria-hidden="true">
-          <div className="art-arch" /><div className="art-circle" />
-          <div className="art-book" /><div className="art-book art-book-front"><BookOpen size={32} strokeWidth={1} /></div>
-          <Leaf className="art-sprig" size={38} strokeWidth={1} /><div className="art-ground" />
-        </div>
-        <div className="auth-paths"><span><Compass size={14} /> Visual thinking</span><span><BookOpen size={14} /> Language</span><span><Music2 size={14} /> Music</span></div>
-      </section>
-      <section className="auth-form-card" aria-labelledby="auth-heading">
-        <span className="eyebrow">Your learning journey</span>
-        <h2 id="auth-heading">{isLogin ? 'Welcome back.' : 'Begin something good.'}</h2>
+    <section className="auth-form-card" aria-labelledby="auth-heading">
+        <h2 id="auth-heading">{isLogin ? 'Welcome back' : 'Create an account'}</h2>
         <p>{isLogin ? 'Sign in and pick up where you left off.' : 'Create your student account to get started.'}</p>
         <div className="auth-tabs" role="group" aria-label="Account access">
           <button type="button" aria-pressed={isLogin} onClick={() => toggleMode(true)}>Sign in</button>
@@ -116,6 +103,5 @@ export default function Auth({ onLogin }) {
         </form>
         <p className="auth-switch">{isLogin ? 'New to Multi Intelligence? ' : 'Already have an account? '}<button type="button" className="text-button" onClick={() => toggleMode(!isLogin)}>{isLogin ? 'Get started' : 'Sign in'}</button></p>
       </section>
-    </div>
   );
 }
