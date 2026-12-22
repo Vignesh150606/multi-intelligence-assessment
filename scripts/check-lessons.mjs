@@ -9,6 +9,7 @@ for (const file of readdirSync('cloudflare/migrations').sort()) {
   db.exec(readFileSync('cloudflare/migrations/' + file, 'utf8'));
 }
 const DB = {
+  batch: statements => statements.map(s=>s.run()),
   prepare(sql) {
     const statement = db.prepare(sql);
     return { bind: (...args) => ({
@@ -44,7 +45,8 @@ for (const { key: topicKey } of chapters) {
       const lesson = await call('/by-id/' + id);
       assert.equal(lesson.topic, notes.title);
       const questions = await call('/' + id + '/questions');
-      const key = papers[[language, topicKey, subtopicKey].join('/')].questions;
+      const key = papers[[language, topicKey, subtopicKey].join('/')].A;
+      const finalKey = papers[[language, topicKey, subtopicKey].join('/')].B;
       assert.equal(questions.length, 9);
       assert.deepEqual(questions.map(q => q.text), key.map(q => q.text));
       assert.ok(questions.every(q => !('correctAnswer' in q)));
@@ -54,10 +56,23 @@ for (const { key: topicKey } of chapters) {
       const result = await call('/' + id + '/attempts', { answers });
       assert.equal(result.totalMarks, 25);
       assert.equal(result.marksObtained, 25);
-      assert.equal(result.review.length, 9);
-      assert.ok(result.review.every(q => !('correctAnswer' in q)));
+      assert.deepEqual(result.sections, {mcq:5,descriptive:20});
+      assert.equal(result.review.length, 0);
+      assert.equal((await call('/' + id + '/compare')).baseline.review.length, 0);
       assert.deepEqual((await call('/by-id/' + id)).result, result);
-      assert.deepEqual(await call('/' + id + '/attempts', { answers: {} }), result);
+      await call('/' + id + '/questions?phase=final', undefined, 403);
+      await call('/' + id + '/study', {mode:'Musical'});
+      const finalQuestions = await call('/' + id + '/questions?phase=final');
+      assert.deepEqual(finalQuestions.map(q => q.text), finalKey.map(q => q.text));
+      assert.ok(finalQuestions.every((q, i) => !('correctAnswer' in q) && q.text !== questions[i].text));
+      const final = await call('/' + id + '/attempts?phase=final', {answers:{}});
+      assert.equal(final.marksObtained, 0);
+      const comparison = await call('/' + id + '/compare');
+      assert.equal(comparison.baseline.marksObtained, 25);
+      assert.equal(comparison.baseline.review.length, 9);
+      assert.equal(final.review.length, 9);
+      assert.deepEqual(comparison.final, final);
+      assert.deepEqual(await call('/' + id + '/attempts', { answers: {} }), comparison.baseline);
       count++;
     }
   }

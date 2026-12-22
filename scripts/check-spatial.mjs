@@ -9,7 +9,8 @@ const root = '.cloudflare/output/v1/workers/default/assets';
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
   const saved = new Map();
-  for (const set of spatialSets) {
+  // Each set has its own pages, so the three can run side by side.
+  await Promise.all(spatialSets.map(async set => {
     const questions = set.blocks.flatMap(block => block.questions);
     assert.equal(questions.length, 15);
     assert.equal(questions.reduce((sum,q) => sum + q.weight, 0), 30);
@@ -46,7 +47,7 @@ try {
       await page.goto('http://localhost/spatial');
       if (set.id === 'pictures') await page.screenshot({path:'dist/sets-'+width+'.jpg',fullPage:true});
       await page.click('[data-set="'+set.id+'"]');
-      await page.click('.assessment-start button');
+      await page.click('button:has-text("Start assessment")');
       await page.waitForFunction(() => [...document.querySelectorAll('video')].filter(v => v.duration>=20).length===5);
       assert.equal(await page.evaluate(() => document.body.scrollWidth), width);
       for (const video of await page.locator('video').all()) {
@@ -65,14 +66,14 @@ try {
         if (typeof choice === 'string') await card.getByText(choice,{exact:true}).click();
         else await card.getByRole('img',{name:choice.label,exact:true}).click();
       }
-      await page.click('button:has-text("Submit Final")');
+      await page.click('button:has-text("Submit assessment")');
       await page.waitForURL('**/results');
       const lost = questions.filter(q => q.weight===3).length*3;
       assert.equal(score, width===375 ? 100 : Math.round((30-lost)*100/30));
       assert.deepEqual(Object.keys(responses).sort(), questions.map(q=>q.id).sort());
-      await page.waitForSelector('.set-summary');
+      await page.getByRole('heading',{name:'Spatial sets'}).waitFor();
       console.log(set.id, width, 'px: five videos played, 15 answers submitted, score',score);
       await page.close();
     }
-  }
+  }));
 } finally { await browser.close(); }

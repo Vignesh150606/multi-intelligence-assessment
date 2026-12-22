@@ -1,8 +1,7 @@
-"""The shared Test A paper: five MCQs and four descriptive questions."""
+"""Paired Test A and Test B papers: five MCQs and four written questions each."""
 import random
-import re
 
-STOPWORDS = set("the and that this these those with from into for are was were have has had can will would could should being been does not also than then such some used use using means called known example examples following very each other their them which when where what how why its our your they you who one two more most through based given include includes about benefit designed particular completes installed type types".split())
+from topic_facts import chapter_facts
 
 
 def valid_paper(questions):
@@ -24,85 +23,53 @@ def valid_paper(questions):
     return True
 
 
-def application_software_paper(language):
-    """Questions checked against Term 3, section 6.3.2 of the textbook."""
-    if language == "Tamil":
-        items = [
-            ("பயன்பாட்டு மென்பொருள் யாருடைய பணிகளுக்காக உருவாக்கப்படுகிறது?", ["இறுதிப் பயனருக்காக", "விசைப்பலகைக்காக மட்டும்", "திரைக்காக மட்டும்", "அச்சுப்பொறிக்காக மட்டும்"], 0),
-            ("ஒரு கணினியில் பயன்படுத்த பயன்பாட்டு நிரல்களை எங்கு நிறுவலாம்?", ["சுட்டியில்", "வன்தட்டில்", "திரையில்", "மின்கம்பியில்"], 1),
-            ("பயன்பாட்டு மென்பொருளுக்கு எடுத்துக்காட்டு எது?", ["மின்வழங்கி", "தாய்ப்பலகை", "காணொளி இயக்கி", "விசைப்பலகை"], 2),
-            ("உரைகளை உருவாக்கவும் திருத்தவும் பயன்படும் மென்பொருள் எது?", ["மின்வழங்கி", "கம்பி", "தாய்ப்பலகை", "சொல் செயலாக்க மென்பொருள்"], 3),
-            ("பாடநூலின்படி பயன்பாட்டு நிரல் எத்தனை பயனர் பணிகளைச் செய்யலாம்?", ["ஒன்று அல்லது பல பணிகள்", "எந்தப் பணியும் செய்யாது", "சரியாக இரண்டு பணிகள் மட்டும்", "வன்பொருளைத் தொடுவது மட்டும்"], 0),
-        ]
-        prompts = [
-            "பயன்பாட்டு மென்பொருள் என்றால் என்ன? அது இறுதிப் பயனருக்கு எவ்வாறு உதவுகிறது என்பதை விளக்குக.",
-            "பயன்பாட்டு நிரல்களை ஒரு கணினியில் நிறுவி பயன்படுத்துவது பற்றி விளக்குக.",
-            "பாடநூலில் உள்ள பயன்பாட்டு மென்பொருள் எடுத்துக்காட்டுகளை எழுதி அவற்றின் பணிகளை விளக்குக.",
-            "காணொளி இயக்கி, ஒலி இயக்கி, சொல் செயலாக்க மென்பொருள், வரைதல் மற்றும் திருத்தும் கருவிகள் பயனரின் வெவ்வேறு பணிகளுக்கு எவ்வாறு உதவுகின்றன?",
-        ]
-        answers = ["இறுதிப் பயனருக்காக உருவாக்கப்பட்ட ஒரு நிரல் அல்லது நிரல்களின் தொகுப்பு பயன்பாட்டு மென்பொருள். அது பயனரின் ஒன்று அல்லது பல பணிகளைச் செய்ய உதவுகிறது.", "ஒரு கணினியில் பயன்படுத்த பயன்பாட்டு நிரல்களை வன்தட்டில் நிறுவலாம்.", "காணொளி இயக்கி, ஒலி இயக்கி, சொல் செயலாக்க மென்பொருள், வரைதல் கருவிகள் மற்றும் திருத்தும் மென்பொருள் ஆகியவை எடுத்துக்காட்டுகள்.", "காணொளி மற்றும் ஒலியை இயக்கவும், உரைகளை எழுதவும், படங்களை வரையவும், உள்ளடக்கத்தைத் திருத்தவும் இவை உதவுகின்றன."]
-    else:
-        items = [
-            ("Who is application software designed to help?", ["The end user", "Only the keyboard", "Only the monitor", "Only the power supply"], 0),
-            ("Where can application programs be installed for use on a computer?", ["Inside the mouse", "On the hard disk", "On the monitor screen", "In a power cable"], 1),
-            ("Which is an example of application software?", ["A power supply", "A motherboard", "A video player", "A keyboard"], 2),
-            ("Which application would you use to write and edit a document?", ["A power supply", "A connecting cable", "A motherboard", "Word processing software"], 3),
-            ("According to the textbook, what can an application program do?", ["Complete one or more user tasks", "Perform no user tasks", "Perform exactly two tasks only", "Only make hardware touchable"], 0),
-        ]
-        prompts = [
-            "Define application software and explain how it benefits an end user.",
-            "Describe how application programs can be installed and used on a particular computer.",
-            "Describe the examples of application software listed in the textbook and the tasks they help a user perform.",
-            "Explain how video players, audio players, word processors, drawing tools and editing software meet different user needs.",
-        ]
-        answers = ["Application software is a program or group of programs designed for an end user to work on a computer. It completes one or more of the user's tasks.", "Application programs can be installed on the hard disk for use on a particular computer. They help the end user complete one or more tasks.", "Examples are video players, audio players, word processing software, drawing tools and editing software. They support playing media, writing, drawing and editing.", "Video players play videos; audio players play sound; word processors handle text; drawing tools create pictures; editing software changes content. These programs support different end-user tasks."]
-    return ([{"type": "mcq", "text": text, "options": options, "correctAnswer": str(answer), "marks": 1} for text, options, answer in items]
-            + [{"type": "descriptive", "text": text, "options": None, "correctAnswer": answer, "marks": 5} for text, answer in zip(prompts, answers)])
+def _lesson_facts(chapter, key, language):
+    """This lesson's facts first, then the nearest ones in the same chapter."""
+    facts = chapter_facts(chapter, language)
+    own = [i for i, fact in enumerate(facts) if key in fact[0]]
+    if not own:
+        # A sub-topic without its own rows uses its parent topic.
+        own = [i for i, fact in enumerate(facts) if key.rsplit(".", 1)[0] in fact[0]] or [0]
+    rest = sorted((i for i in range(len(facts)) if i not in own), key=lambda i: min(abs(i - j) for j in own))
+    return [facts[i][1:] for i in own + rest], len(own)
 
 
-def build_paper(selected, language):
-    title = selected["title"]
-    if selected.get("chapter_key") == "t3_ch6" and selected.get("key") == "6.3.2":
-        return application_software_paper(language)
-    corpus = " ".join(selected.get("brief_points", [])) + " " + ("" if selected.get("explanation") else selected.get("excerpt", ""))
-    sentences = list(dict.fromkeys(s.strip() for s in re.split(r"(?<=[.!?])\s+", corpus) if 30 <= len(s.strip()) <= 400 and not s.strip().endswith("?")))
-    candidates = []
-    vocabulary = []
-    for sentence in sentences:
-        words = list(re.finditer(r"[A-Za-z\u0b80-\u0bff]{3,}", sentence))
-        words = [w for w in words if w[0].casefold() not in STOPWORDS]
-        vocabulary.extend(w[0] for w in words)
-        # Select meaningful words, retaining different questions from short sections.
-        for word in sorted(words, key=lambda w: (-len(w[0]), w.start()))[:5]:
-            candidates.append((sentence[:word.start()] + "________" + sentence[word.end():], word[0]))
-    candidates = list(dict.fromkeys(candidates))
-    if len(candidates) < 5:
-        raise ValueError("There is not enough readable textbook material for this examination. Please choose a broader topic.")
-    fallback = ["hardware", "software", "length", "mass", "heat", "water", "energy", "cell"] if language == "English" else ["வன்பொருள்", "மென்பொருள்", "நீளம்", "நிறை", "வெப்பம்", "நீர்", "ஆற்றல்", "செல்"]
-    questions = []
-    # Spread questions over the source, instead of taking five blanks from its first sentence.
-    chosen = [candidates[round(i * (len(candidates) - 1) / 4)] for i in range(5)]
-    for i, (statement, answer) in enumerate(chosen):
-        distractors = []
-        for word in vocabulary + fallback:
-            if word.casefold() != answer.casefold() and word.casefold() not in {d.casefold() for d in distractors}:
-                distractors.append(word)
-            if len(distractors) == 3:
-                break
-        options = [answer] + distractors
-        random.Random(f"{title}:{language}:{i}").shuffle(options)
-        prefix = "Choose the word that completes the statement: " if language == "English" else "கூற்றை நிறைவு செய்யும் சொல்லைத் தேர்ந்தெடு: "
-        questions.append({"type": "mcq", "text": prefix + statement, "options": options, "correctAnswer": str(options.index(answer)), "marks": 1})
-    if language == "English":
-        prompts = [f"Explain {title} in your own words. Include its meaning and main characteristics.",
-                   f"Describe the examples, uses or observations of {title} given in the textbook.",
-                   f"Explain the key facts and relationships in {title}. Include any steps, classifications or measurements covered in this topic.",
-                   f"Write organised notes on {title}, explaining its important terms and connecting them with the textbook examples."]
-    else:
-        prompts = [f"{title} என்பதன் பொருளையும் முக்கியப் பண்புகளையும் உன் சொந்த வார்த்தைகளில் விளக்குக.",
-                   f"{title} குறித்த பாடநூல் எடுத்துக்காட்டுகள், பயன்பாடுகள் அல்லது உற்றுநோக்கல்களை விவரிக்கவும்.",
-                   f"{title} குறித்த முக்கிய உண்மைகளையும் தொடர்புகளையும் விளக்குக. இத்தலைப்பில் உள்ள படிகள், வகைகள் அல்லது அளவீடுகளைக் குறிப்பிடுக.",
-                   f"{title} குறித்த முக்கியச் சொற்களை விளக்கி, பாடநூல் எடுத்துக்காட்டுகளுடன் தொடர்புபடுத்திக் குறிப்புகள் எழுதுக."]
-    evidence = " ".join(sentences) or corpus
-    questions.extend({"type": "descriptive", "text": text, "options": None, "correctAnswer": evidence, "marks": 5} for text in prompts)
-    return questions
+def build_paper(selected, language, form="A"):
+    """Write one of two equivalent papers.
+
+    Both forms test the same nine facts. Form A gives a description and asks for the
+    term; form B gives the term and asks for the description. Written questions share
+    their reference answer and change their wording.
+    """
+    chapter, key = selected["chapter_key"], selected["key"]
+    tamil, second = language == "Tamil", form == "B"
+    facts, own = _lesson_facts(chapter, key, language)
+    # Written answers need recall, so they get this lesson's own facts first.
+    chosen = facts[:9]
+    written = chosen[:4] if own < 9 else chosen[:8:2]
+    choices = [fact for fact in chosen if fact not in written][:5]
+    paper = []
+    for term, text in choices:
+        # Form B prints descriptions as options, so the written questions' facts must stay out of them.
+        nearby = [fact for fact in facts if fact[0] != term and fact not in written][:9]
+        wrong = random.Random(f"{chapter}{key}{term}").sample(nearby, 3)
+        options = [fact[second] for fact in [(term, text), *wrong]]
+        if second and not tamil:
+            options = [option[0].upper() + option[1:] for option in options]
+        right = options[0]
+        random.Random(f"{form}{chapter}{key}{term}").shuffle(options)
+        stem = ((f"“{term}” என்பதன் சரியான விளக்கம் எது?" if second else f"இதைக் குறிக்கும் சொல் எது? {text}") if tamil
+                else (f"What does “{term}” refer to?" if second else f"Which term fits this description? {text[0].upper() + text[1:]}."))
+        paper.append({"type": "mcq", "text": stem, "options": options, "correctAnswer": str(options.index(right)), "marks": 1})
+    prompts = {
+        ("English", "A"): ["Explain “{}” in your own words.", "What do you know about “{}”? Write two or three sentences.",
+                           "Describe “{}” to a classmate who missed this lesson.", "Write what “{}” means and give one detail about it."],
+        ("English", "B"): ["Write a short note on “{}”.", "A friend asks you about “{}”. What would you answer?",
+                           "Use the words “{}” in a short paragraph that shows what they mean.", "What is important to remember about “{}”? Explain it."],
+        ("Tamil", "A"): ["“{}” என்பதை உன் சொந்தச் சொற்களில் விளக்குக.", "“{}” பற்றி உனக்குத் தெரிந்ததை இரண்டு அல்லது மூன்று வாக்கியங்களில் எழுதுக.",
+                         "பாடத்தைத் தவறவிட்ட நண்பருக்கு “{}” பற்றி விளக்குக.", "“{}” என்பதன் பொருளை எழுதி, அதைப் பற்றிய ஒரு செய்தியைக் கூறுக."],
+        ("Tamil", "B"): ["“{}” பற்றிச் சிறு குறிப்பு வரைக.", "“{}” பற்றி ஒரு நண்பர் கேட்டால் என்ன பதில் கூறுவாய்?",
+                         "“{}” என்பதன் பொருள் விளங்கும்படி ஒரு சிறு பத்தி எழுதுக.", "“{}” பற்றி நினைவில் கொள்ள வேண்டிய முக்கியமான செய்தியை விளக்குக."],
+    }[language, form]
+    return paper + [{"type": "descriptive", "text": prompt.format(term), "options": None, "marks": 5, "correctAnswer": f"{term}: {text}"}
+                    for prompt, (term, text) in zip(prompts, written)]

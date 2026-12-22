@@ -1,31 +1,32 @@
 import { assessmentApi } from '../utils/api';
 import AssessmentIntro from './AssessmentIntro';
+import TestBar from './TestBar';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useAssessmentProtocol from '../hooks/useAssessmentProtocol';
 import AssessmentProtocolNotice from './AssessmentProtocolNotice';
 
 const linguisticDataRaw = [
-    { text: "Synonym: Enormous →", weight: 1, options: ["Heavy", "Huge", "Wide", "Tall"], answer: 1 },
-    { text: "Synonym: Silent →", weight: 1, options: ["Quiet", "Loud", "Slow", "Scared"], answer: 0 },
-    { text: "Synonym: Fragile →", weight: 2, options: ["Strong", "New", "Breakable", "Sharp"], answer: 2 },
-    { text: "Synonym: Cautious →", weight: 2, options: ["Brave", "Careful", "Fast", "Angry"], answer: 1 },
-    { text: "Antonym: Ancient →", weight: 1, options: ["Old", "Modern", "Big", "Early"], answer: 1 },
-    { text: "Antonym: Generous →", weight: 2, options: ["Kind", "Greedy", "Rich", "Poor"], answer: 1 },
-    { text: "Antonym: Permanent →", weight: 2, options: ["Forever", "Temporary", "Solid", "Long"], answer: 1 },
-    { text: "Antonym: Optional →", weight: 3, options: ["Required", "Chosen", "Free", "Easy"], answer: 0 },
-    { text: "Artist : Brush :: Writer :", weight: 1, options: ["Paper", "Pen", "Book", "Story"], answer: 1 },
-    { text: "Chef : Knife :: Farmer :", weight: 2, options: ["Soil", "Crop", "Tractor", "Rain"], answer: 2 },
-    { text: "Doctor : Stethoscope :: Astronomer :", weight: 2, options: ["Star", "Telescope", "Space", "Night"], answer: 1 },
-    { text: "Carpenter : Saw :: Tailor :", weight: 2, options: ["Cloth", "Needle", "Suit", "Thread"], answer: 1 },
-    { text: "Photographer : Camera :: Musician :", weight: 2, options: ["Song", "Instrument", "Stage", "Notes"], answer: 1 },
-    { text: "Teacher : Chalkboard :: Pilot :", weight: 3, options: ["Plane", "Controls", "Sky", "Map"], answer: 0 },
-    { text: "Hunger : Eat :: Thirst :", weight: 1, options: ["Water", "Drink", "Juice", "Throat"], answer: 1 },
-    { text: "Rain : Mud :: Snow :", weight: 2, options: ["Cold", "Slush", "Winter", "White"], answer: 1 },
-    { text: "Sun : Burn :: Ice :", weight: 2, options: ["Cold", "Freeze", "Water", "Melt"], answer: 3 },
-    { text: "Joke : Laughter :: Sadness :", weight: 1, options: ["Happy", "Tears", "Face", "Sleep"], answer: 1 },
-    { text: "Study : Grades :: Practice :", weight: 2, options: ["Game", "Skill", "Play", "Coach"], answer: 1 },
-    { text: "Switch : Light :: Key :", weight: 2, options: ["Lock", "Unlock", "Metal", "Door"], answer: 0 },
+    { text: "Which word is closest in meaning to “Enormous”?", weight: 1, options: ["Heavy", "Huge", "Wide", "Tall"], answer: 1 },
+    { text: "Which word is closest in meaning to “Silent”?", weight: 1, options: ["Quiet", "Loud", "Slow", "Scared"], answer: 0 },
+    { text: "Which word is closest in meaning to “Fragile”?", weight: 2, options: ["Strong", "New", "Breakable", "Sharp"], answer: 2 },
+    { text: "Which word is closest in meaning to “Cautious”?", weight: 2, options: ["Brave", "Careful", "Fast", "Angry"], answer: 1 },
+    { text: "Which word is the opposite of “Ancient”?", weight: 1, options: ["Old", "Modern", "Big", "Early"], answer: 1 },
+    { text: "Which word is the opposite of “Generous”?", weight: 2, options: ["Kind", "Greedy", "Rich", "Poor"], answer: 1 },
+    { text: "Which word is the opposite of “Permanent”?", weight: 2, options: ["Forever", "Temporary", "Solid", "Long"], answer: 1 },
+    { text: "Which word is the opposite of “Optional”?", weight: 3, options: ["Required", "Chosen", "Free", "Easy"], answer: 0 },
+    { text: "Artist is to brush as writer is to which word?", weight: 1, options: ["Paper", "Pen", "Book", "Story"], answer: 1 },
+    { text: "Chef is to knife as farmer is to which word?", weight: 2, options: ["Soil", "Crop", "Tractor", "Rain"], answer: 2 },
+    { text: "Doctor is to stethoscope as astronomer is to which word?", weight: 2, options: ["Star", "Telescope", "Space", "Night"], answer: 1 },
+    { text: "Carpenter is to saw as tailor is to which word?", weight: 2, options: ["Cloth", "Needle", "Suit", "Thread"], answer: 1 },
+    { text: "Photographer is to camera as musician is to which word?", weight: 2, options: ["Song", "Instrument", "Stage", "Notes"], answer: 1 },
+    { text: "Teacher is to chalkboard as pilot is to which word?", weight: 3, options: ["Plane", "Controls", "Sky", "Map"], answer: 0 },
+    { text: "Hunger is to eat as thirst is to which word?", weight: 1, options: ["Water", "Drink", "Juice", "Throat"], answer: 1 },
+    { text: "Rain is to mud as snow is to which word?", weight: 2, options: ["Cold", "Slush", "Winter", "White"], answer: 1 },
+    { text: "Sun is to burn as ice is to which word?", weight: 2, options: ["Cold", "Freeze", "Water", "Melt"], answer: 3 },
+    { text: "Joke is to laughter as sadness is to which word?", weight: 1, options: ["Happy", "Tears", "Face", "Sleep"], answer: 1 },
+    { text: "Study is to grades as practice is to which word?", weight: 2, options: ["Game", "Skill", "Play", "Coach"], answer: 1 },
+    { text: "Switch is to light as key is to which word?", weight: 2, options: ["Lock", "Unlock", "Metal", "Door"], answer: 0 },
     { text: "Which sentence uses 'Object' as a verb?", weight: 3, options: ["Mysterious object flew", "Must object to lawyer", "Main object of experiment", "Direct objects follow"], answer: 1 },
     { text: "'The river overflowed its bank' What does 'Bank' mean here?", weight: 3, options: ["Keep money", "Rising ground bordering water", "Row of similar objects", "Tilt aircraft"], answer: 1 },
     { text: "Which 'Critical' means essential?", weight: 3, options: ["Critical report", "Critical that you finish", "Critical condition"], answer: 1 },
@@ -56,11 +57,6 @@ export default function LinguisticAssessment({ user }) {
     setData(shuffledData);
   }, []);
 
-  const formatTime = (seconds) => {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-  };
 
   const totalQuestions = data.length;
   const answeredCount = Object.keys(answers).length;
@@ -111,96 +107,36 @@ export default function LinguisticAssessment({ user }) {
         navigate('/results');
     } catch (err) {
         console.error(err);
-        alert('Failed to save assessment');
+        alert('Your answers were not saved. Check your connection and submit again.');
         submissionLock.current = false;
       setIsSubmitting(false);
     }
   };
 
   const protocol = useAssessmentProtocol({ active: testStarted && !isSubmitting, onForceSubmit: calculateAndSubmit, durationSeconds: 1800 });
-  const { timeLeft } = protocol;
 
   // STEP 1: PRE-TEST INSTRUCTIONS SCREEN
   if (!testStarted) {
     return <AssessmentIntro type="Linguistic" minutes={30} questions={25} onStart={() => setTestStarted(true)} />;
   }
 
-  // STEP 2: ACTIVE TEST ASSESSMENT SCREEN
-  return (
-    <div className="page" style={{ paddingTop: '1.5rem', userSelect: 'none' }}>
-
-      <div inert={Boolean(protocol.warning || protocol.endReason)} style={{ display: 'contents' }}>
-      {/* Proctored Header & Timer Bar */}
-      <div style={{
-        width: '100%', maxWidth: '800px', margin: '0 auto 1.5rem auto',
-        background: '#edf2ff',
-        border: '1px solid #c6d2ea', borderRadius: '10px', padding: '1rem 1.5rem',
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        boxShadow: 'none'
-      }}>
-        <div>
-          <span style={{ fontSize: '0.85rem', color: '#425fbe', fontWeight: 'bold', letterSpacing: '1px', textTransform: 'uppercase' }}>
-             PROCTORED ASSESSMENT MODE
-          </span>
-          <h2 style={{ fontSize: '1.3rem', color: '#152449', margin: '2px 0 0 0', fontWeight: '800' }}>
-            Linguistic Intelligence Test
-          </h2>
-        </div>
-
-        <div style={{
-          background: timeLeft < 120 ? 'rgba(155,81,75,0.2)' : 'rgba(96,123,107,0.15)',
-          border: `1px solid ${timeLeft < 120 ? '#9b514b' : '#425fbe'}`,
-          borderRadius: '12px', padding: '8px 16px', textAlign: 'center'
-        }}>
-          <div style={{ fontSize: '0.75rem', color: timeLeft < 120 ? '#9b514b' : '#53627e', fontWeight: 'bold' }}>TIME REMAINING</div>
-          <div style={{ fontSize: '1.4rem', fontWeight: '900', color: timeLeft < 120 ? '#9b514b' : '#425fbe', fontFamily: 'monospace' }}>
-             {formatTime(timeLeft)}
-          </div>
+  return <div style={{ userSelect: 'none' }}>
+    <div inert={Boolean(protocol.warning || protocol.endReason)}>
+      <TestBar title="Linguistic assessment" timeLeft={protocol.timeLeft} warnings={protocol.warningCount} answered={answeredCount} total={totalQuestions} />
+      <div className="page narrow">
+        <div className="paper">{data.map((q, qIdx) => <div key={qIdx} className="question-card" role="radiogroup" aria-labelledby={`prompt-${qIdx}`}>
+          <div className="weight-badge">{q.weight} {q.weight === 1 ? 'point' : 'points'}</div>
+          <p className="question-text" id={`prompt-${qIdx}`}>{/^\d/.test(q.text) ? '' : `${qIdx + 1}. `}{q.text}</p>
+          <div className="options-container">{q.options.map((opt, oIdx) => <label key={oIdx} className="option-label">
+            <input type="radio" className="option-input" name={`q_${qIdx}`} checked={answers[qIdx] === opt.originalIndex} onChange={() => handleSelect(qIdx, opt.originalIndex)} />{opt.text}
+          </label>)}</div>
+        </div>)}</div>
+        <div className="submit-row">
+          <span role="status">{answeredCount < totalQuestions ? `${totalQuestions - answeredCount} questions left.` : 'All questions answered.'}</span>
+          <button className="btn" onClick={calculateAndSubmit} disabled={isSubmitting || answeredCount < totalQuestions}>{isSubmitting ? 'Submitting…' : 'Submit assessment'}</button>
         </div>
       </div>
-
-      <div className="card">
-        {data.map((q, qIdx) => (
-          <div key={qIdx} className="question-card">
-            <div className="weight-badge">Weight: {q.weight}</div>
-            <div className="question-text">{q.text}</div>
-            <div className="options-container">
-              {q.options.map((opt, oIdx) => (
-                <label key={oIdx} className={`option-label ${answers[qIdx] === opt.originalIndex ? 'selected' : ''}`}>
-                  <input
-                    type="radio"
-                    className="option-input"
-                    name={`q_${qIdx}`}
-                    onChange={() => handleSelect(qIdx, opt.originalIndex)}
-                    checked={answers[qIdx] === opt.originalIndex}
-                  />
-                  <span className="option-text">{opt.text}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div style={{ marginTop: '2rem', width: '100%', display: 'flex', justifyContent: 'center' }}>
-        <button
-          className="btn primary-btn"
-          onClick={() => {
-            if (answeredCount < totalQuestions) {
-              alert(`Please answer all questions before submitting. (${answeredCount}/${totalQuestions} answered)`);
-              return;
-            }
-            calculateAndSubmit();
-          }}
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? 'Submitting...' : 'Submit Assessment'}
-        </button>
-      </div>
-
-      </div>
-      <AssessmentProtocolNotice protocol={protocol} submitting={isSubmitting} />
-
     </div>
-  );
+    <AssessmentProtocolNotice protocol={protocol} submitting={isSubmitting} />
+  </div>;
 }

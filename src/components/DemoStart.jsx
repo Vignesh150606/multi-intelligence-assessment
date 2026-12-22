@@ -1,15 +1,43 @@
 import { useRef, useState } from 'react';
-import { ArrowRight, ChevronDown, CircleHelp } from 'lucide-react';
+import { X } from 'lucide-react';
 import { cloudflareDemo } from '../utils/api';
 import Auth from './Auth';
-import BookStack from './BookStack';
-import Activities from './Activities';
+import HomeTasters from './HomeTasters';
+import { Brand, SiteFooter } from './SiteChrome';
+import { activities } from './studyIdeas';
+
+function StudentAccount({onLogin,register,setRegister}) {
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  async function submit(event){
+    event.preventDefault();
+    const body=Object.fromEntries(new FormData(event.currentTarget));
+    setBusy(true);
+    try {
+      const response=await fetch('/api/auth/'+(register?'register':'login'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const data=await response.json();
+      if(!response.ok) throw new Error(data.error);
+      onLogin(data);
+    } catch(e){ setError(e.message); setBusy(false); }
+  }
+  return <form className="student-login" onSubmit={submit}>
+    <h2 id="auth-heading">{register?'Create a student account':'Student sign in'}</h2>
+    <p>{register?'Choose a nickname. Leave out your real name, school and contact details.':'Continue your lessons and see your previous tests.'}</p>
+    <label>Username<input name="username" required autoComplete="username" pattern="[A-Za-z0-9_\-]{3,24}" title="Use 3 to 24 letters, numbers, underscores or hyphens"/></label>
+    <label>Password<input name="password" required type="password" minLength={10} maxLength={128} autoComplete={register?'new-password':'current-password'}/></label>
+    {register && <small>Use at least 10 characters.</small>}
+    {error && <p className="notice bad" role="alert">{error}</p>}
+    <button disabled={busy} className="btn">{busy?'Please wait…':register?'Create account':'Sign in'}</button>
+    <button type="button" className="btn secondary-btn" onClick={()=>{setRegister(!register);setError('')}}>{register?'Use an existing account':'Create a student account'}</button>
+  </form>
+}
 
 export default function DemoStart({ onLogin }) {
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState('');
 
   const dialog = useRef(null);
+  const [register, setRegister] = useState(false);
 
   async function start(event) {
     event.preventDefault();
@@ -27,36 +55,55 @@ export default function DemoStart({ onLogin }) {
     }
   }
 
-  return <div className="landing">
-    <section className="welcome">
-      <div className="wrap spread">
-        <div>
-          <h1>How do you<br/><span>learn best?<svg viewBox="0 0 400 22" aria-hidden="true"><path d="M4 18Q165 -6 395 12Q180 7 5 22Z" fill="#ffb831"/></svg></span></h1>
-          <p>Try puzzles, word games and music challenges. Use your results to find new ways to study Class&nbsp;6 science.</p>
-          <form id="launch" onSubmit={start}>
-            <button className="btn" disabled={starting}>{starting ? 'Opening demo…' : cloudflareDemo ? 'Start demo' : 'Get started'} <ArrowRight size={20}/></button>
-            <a href="#guide"><CircleHelp size={21}/> How it works</a>
-          </form>
-          {error && <p role="alert">{error}</p>}
-        </div>
-        <BookStack/>
+  const openAccount = isNew => { setRegister(isNew); dialog.current.showModal(); };
+  const steps = [
+    ['Read', 'Pick a chapter and read the lesson in English or Tamil.'],
+    ['Take Test A', 'Nine questions, 25 marks, 30 minutes. This is your starting point.'],
+    ['Study it again', 'Watch a video, read an explanation or follow a song on the same topic.'],
+    ['Take Test B', 'New questions on the same ideas, with the same marks and time.'],
+    ['Compare', 'See which answers improved and which ideas to revise.'],
+  ].slice(0, cloudflareDemo ? 5 : 2); // The local app stops after Test A.
+
+  return <>
+    <section className="home-hero"><div>
+      <div className="home-nav">
+        <Brand to="/" />
+        <a className="wide-only" href="#assessments">Assessments</a>
+        <a className="wide-only" href="#steps">How you study</a>
+        <a href="#sign-in" onClick={event => { event.preventDefault(); openAccount(false); }}>Sign in</a>
       </div>
-    </section>
-    <section className="wrap" id="activities">
-      <h2>Explore the assessments</h2>
-      <Activities/>
-    </section>
-    <section className="wrap" id="guide">
-      <h2>How it works</h2>
-      {[
-        ['Choose an assessment', 'Start with any activity. Read the instructions first. The timer starts only when you begin the assessment.'],
-        ['Review your scores', 'Open My progress to compare your completed activities and try a study suggestion for each one.'],
-        ['Study a science lesson', 'Read in English or Tamil, review the key points, then take Test A to check what you remember.' + (cloudflareDemo ? ' Choose any chapter from all three terms.' : ' Complete all three assessments to unlock the textbook.')]
-      ].map(([title, body], i) => <details key={title} open={i===0}><summary>{i+1}. {title}<ChevronDown size={19}/></summary><p>{body}</p></details>)}
-    </section>
-    {!cloudflareDemo && <dialog ref={dialog} aria-labelledby="auth-heading">
-      <button className="dismiss" aria-label="Close" onClick={() => dialog.current.close()}>×</button>
-      <Auth onLogin={onLogin}/>
-    </dialog>}
-  </div>;
+      <div className="home-copy">
+        <h1>Explore how you think in shapes, words and sound</h1>
+        <div>
+          <p>MIA is a multi intelligence assessment for students. Take the spatial, linguistic and musical tasks, see your three scores, and use them to choose how to study.</p>
+          <form onSubmit={start}>
+            <button className="btn" disabled={starting}>{starting ? 'Opening…' : cloudflareDemo ? 'Start as a guest' : 'Get started'}</button>
+            {cloudflareDemo && <button className="btn secondary-btn" type="button" onClick={() => openAccount(true)}>Create an account</button>}
+          </form>
+          {error && <p className="notice bad" role="alert">{error}</p>}
+        </div>
+      </div>
+      <HomeTasters />
+    </div></section>
+    <section className="home-block white" id="assessments"><div>
+      <h2>Three assessments, three scores</h2>
+      <p className="home-lead">Each score describes the tasks you completed that day. It is not a fixed measure of ability.</p>
+      <div className="home-tasks">{activities.map(({ name, Icon, measures, detail, minutes, leads }) => <div key={name} data-kind={name}>
+        <h3><Icon size={24} aria-hidden="true" />{name}</h3>
+        <p>{measures}</p>
+        <p>{detail}, {minutes} minutes</p>
+        <p>{leads}</p>
+      </div>)}</div>
+    </div></section>
+    <section className="home-block" id="steps"><div>
+      <h2>{cloudflareDemo ? 'Then use your result on a real lesson' : 'Then try a real lesson'}</h2>
+      <ol className="home-steps">{steps.map(([title, body]) => <li key={title}><h3>{title}</h3><p>{body}</p></li>)}</ol>
+      <p className="home-lead">Science lessons are ready now in English and தமிழ், from the Tamil Nadu Class 6 textbooks.</p>
+    </div></section>
+    <SiteFooter />
+    <dialog ref={dialog} aria-labelledby="auth-heading">
+      <button className="icon-btn dismiss" aria-label="Close" onClick={() => dialog.current.close()}><X size={20} /></button>
+      {cloudflareDemo ? <StudentAccount onLogin={onLogin} register={register} setRegister={setRegister} /> : <Auth onLogin={onLogin} />}
+    </dialog>
+  </>;
 }

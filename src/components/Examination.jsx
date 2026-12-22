@@ -1,14 +1,19 @@
-import React, { useEffect, useState, useRef } from 'react';
+import { Fragment, useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { cleanMathText } from '../utils/mathCleaner';
 import useAssessmentProtocol from '../hooks/useAssessmentProtocol';
 import AssessmentProtocolNotice from './AssessmentProtocolNotice';
 import AssessmentRules from './AssessmentRules';
+import StudyPath from './StudyPath';
+import TestBar from './TestBar';
 import { assessmentApi as NODE_URL, cloudflareDemo, textbookApi as PYTHON_URL } from '../utils/api';
 
-export default function Examination() {
+export default function Examination({ phase = "baseline" }) {
   const navigate = useNavigate();
-  const phase = 'baseline';
+  const final = phase === 'final';
+  const title = final ? 'Test B' : 'Test A';
+  const suffix = cloudflareDemo ? '?phase=' + phase : '';
+  const draftKey = phase + 'Draft';
 
   const sessionId  = sessionStorage.getItem('currentSessionId');
   const topicKey   = sessionStorage.getItem('currentTopicKey');
@@ -16,7 +21,7 @@ export default function Examination() {
 
   const [draft] = useState(() => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem('baselineDraft'));
+      const saved = JSON.parse(sessionStorage.getItem(draftKey));
       return saved?.sessionId === sessionId ? saved : null;
     } catch { return null; }
   });
@@ -46,19 +51,19 @@ export default function Examination() {
       && paper.every(q => q.marks === (q.type === 'mcq' ? 1 : 5));
     const load = async () => {
       try {
-        const sessionRes = await fetch(`${NODE_URL}/api/sessions/by-id/${sessionId}`);
-        if (!sessionRes.ok) throw new Error('Could not load your learning session');
+        const sessionRes = await fetch(`${NODE_URL}/api/sessions/by-id/${sessionId}${suffix}`);
+        if (!sessionRes.ok) throw new Error((await sessionRes.json()).error || 'Could not load your learning session');
         const session = await sessionRes.json();
         if (!active) return;
         if (session.result) {
-          sessionStorage.setItem('examResult_baseline', JSON.stringify({
+          sessionStorage.setItem(`examResult_${phase}`, JSON.stringify({
             ...session.result, sessionId, questionsCount: session.result.review.length,
           }));
-          sessionStorage.removeItem('baselineDraft');
-          navigate('/exam-results/baseline', { replace: true });
+          sessionStorage.removeItem(draftKey);
+          navigate(`/exam-results/${phase}`, { replace: true });
           return;
         }
-        const savedRes = await fetch(`${NODE_URL}/api/sessions/${sessionId}/questions`);
+        const savedRes = await fetch(`${NODE_URL}/api/sessions/${sessionId}/questions${suffix}`);
         if (!savedRes.ok) throw new Error('Could not retrieve examination questions');
         let paper = await savedRes.json();
         if (paper.length && !validBaseline(paper)) {
@@ -76,14 +81,14 @@ export default function Examination() {
           if (!generatedRes.ok) throw new Error(generated.detail || 'Question generation failed');
           if (!validBaseline(generated.questions)) throw new Error('The examination must contain 5 MCQs and 4 descriptive questions. Please try again.');
           if (!active) return;
-          const saveRes = await fetch(`${NODE_URL}/api/sessions/${sessionId}/questions`, {
+          const saveRes = await fetch(`${NODE_URL}/api/sessions/${sessionId}/questions${suffix}`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ questions: generated.questions }),
           });
           if (!saveRes.ok && saveRes.status !== 409) throw new Error('Could not save the examination. Please try again.');
           // Render the saved paper, including on a concurrent/repeated load.
           // Submitted answer IDs must refer to the saved paper.
-          const confirmed = await fetch(`${NODE_URL}/api/sessions/${sessionId}/questions`);
+          const confirmed = await fetch(`${NODE_URL}/api/sessions/${sessionId}/questions${suffix}`);
           if (!confirmed.ok) throw new Error('Could not confirm saved questions');
           paper = await confirmed.json();
           if (!validBaseline(paper)) throw new Error('The saved paper uses an earlier format. Please choose your topic again.');
@@ -102,7 +107,7 @@ export default function Examination() {
     };
     load();
     return () => { active = false; };
-  }, [navigate, sessionId, topicKey]);
+  }, [navigate, sessionId, topicKey, suffix, phase, draftKey]);
 
   const handleAnswer = (qIndex, value) => {
     setAnswers(prev => ({ ...prev, [String(qIndex)]: value }));
@@ -123,7 +128,7 @@ export default function Examination() {
 
     try {
       if (cloudflareDemo) {
-        const response = await fetch(`${NODE_URL}/api/sessions/${sessionId}/attempts`, {
+        const response = await fetch(`${NODE_URL}/api/sessions/${sessionId}/attempts${suffix}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ answers }),
@@ -134,7 +139,7 @@ export default function Examination() {
           ...result, sessionId, phase, questionsCount: questions.length,
           timeTakenSecs: Math.floor((Date.now() - startTime) / 1000),
         }));
-        sessionStorage.removeItem('baselineDraft');
+        sessionStorage.removeItem(draftKey);
         navigate(`/exam-results/${phase}`, { replace: true });
         return;
       }
@@ -183,7 +188,7 @@ export default function Examination() {
       }
 
       // Save attempt
-      const attemptRes = await fetch(`${NODE_URL}/api/sessions/${sessionId}/attempts`, {
+      const attemptRes = await fetch(`${NODE_URL}/api/sessions/${sessionId}/attempts${suffix}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -212,7 +217,7 @@ export default function Examination() {
         timeTakenSecs: Math.floor((Date.now() - startTime) / 1000),
       }));
 
-      sessionStorage.removeItem('baselineDraft');
+      sessionStorage.removeItem(draftKey);
       navigate(`/exam-results/${phase}`, { replace: true });
     } catch (e) {
       setSubmissionError(e.message);
@@ -227,219 +232,75 @@ export default function Examination() {
 
   useEffect(() => {
     if (!examStarted || loading || submitting || error) return;
-    sessionStorage.setItem('baselineDraft', JSON.stringify({
+    sessionStorage.setItem(draftKey, JSON.stringify({
       sessionId, answers, startTime, warnings: protocol.warningCount,
     }));
-  }, [examStarted, loading, submitting, error, sessionId, answers, startTime, protocol.warningCount]);
+  }, [examStarted, loading, submitting, error, sessionId, answers, startTime, protocol.warningCount,draftKey]);
 
-  if (loading) {
-    return (
-      <div className="page" style={{ justifyContent: 'center', paddingTop: '4rem' }}>
-        <div style={{ textAlign: 'center' }}>
-          <h2 className="glow-text">
-            Preparing Test A...
-          </h2>
-          <p style={{ color: '#53627e', maxWidth: '500px', margin: '0 auto' }}>
-            Preparing your questions…
-          </p>
+  if (loading) return <div className="page narrow"><div className="skeleton" role="status" aria-label={`Preparing ${title}`}><i /><i /><i /></div></div>;
+
+  if (error) return <div className="page narrow"><div className="panel empty">
+    <h1>{title} did not open</h1><p role="alert">{error}</p>
+    <button className="btn" onClick={() => navigate('/topic-select')}>Choose a topic</button>
+  </div></div>;
+
+  const lang = language === 'Tamil' ? 'ta' : 'en';
+  if (!examStarted) return <div className="page narrow">
+    {cloudflareDemo && <StudyPath at={final ? 3 : 1} />}
+    <h1>{title}: <span lang={lang}>{topicTitle}</span></h1>
+    <p style={{ marginTop: '.5rem' }}>{final ? 'These questions cover the same ideas as Test A in a different form. Answer without your notes.' : 'This test records what you know now. You will study the topic again before Test B. Written questions are about this topic. The multiple choice questions also cover nearby topics in this chapter.'}</p>
+    <dl className="facts">
+      <div><dt>Questions</dt><dd>5 multiple choice, 4 written</dd></div>
+      <div><dt>Marks</dt><dd>{totalMarks}</dd></div>
+      <div><dt>Time</dt><dd>30 minutes</dd></div>
+    </dl>
+    <section className="panel pad">
+      <h2>Before you start</h2>
+      <AssessmentRules saved />
+      <button className="btn" onClick={() => { window.scrollTo(0, 0); setStartTime(Date.now()); setExamStarted(true); }}>Start {title}</button>
+    </section>
+  </div>;
+
+  const answeredCount = Object.keys(answers).filter(k => String(answers[k]).trim() !== '').length;
+  const sections = [
+    ['Multiple choice', questions.filter(q => q.type === 'mcq')],
+    ['Written answers', questions.filter(q => q.type === 'descriptive')],
+  ];
+
+  return <>
+    <AssessmentProtocolNotice protocol={protocol} submitting={submitting} />
+    <div inert={Boolean(submitting || protocol.warning || protocol.endReason)}>
+      <TestBar title={title} note={topicTitle} timeLeft={protocol.timeLeft} warnings={protocol.warningCount} answered={answeredCount} total={questions.length} />
+      <div className="page narrow">
+        <div className="paper">
+          {sections.map(([heading, items]) => <Fragment key={heading}>
+            <h2>{heading}</h2>
+            {items.map(q => {
+              const index = questions.indexOf(q);
+              return <div key={index} className="question-card" lang={lang} role="group" aria-labelledby={`question-${index}`}>
+                <div className="weight-badge" lang="en">{q.marks} {q.marks === 1 ? 'mark' : 'marks'}</div>
+                <p className="question-text" id={`question-${index}`}>{index + 1}. {cleanMathText(q.text)}</p>
+                {q.options ? <div className="options-container">{q.options.map((option, choice) => <label key={choice} className="option-label">
+                  <input type="radio" className="option-input" name={`q_${index}`} checked={answers[String(index)] === String(choice)} onChange={() => handleAnswer(index, String(choice))} />
+                  {cleanMathText(option)}
+                </label>)}</div>
+                  : <textarea maxLength={4000} aria-labelledby={`question-${index}`} placeholder={lang === 'ta' ? 'உன் சொந்தச் சொற்களில் எழுது.' : 'Write in your own words. Two to four sentences is enough.'}
+                    value={answers[String(index)] || ''} onChange={e => handleAnswer(index, e.target.value)} />}
+              </div>;
+            })}
+          </Fragment>)}
         </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="page" style={{ paddingTop: '2rem' }}>
-        <div className="card" style={{ textAlign: 'center', color: '#9b514b' }}>
-          <h3>Examination Load Error</h3>
-          <p style={{ color: '#53627e' }}>{error}</p>
-          <button className="btn back-btn" style={{ marginTop: '1.5rem' }}
-            onClick={() => navigate('/topic-select')}>
-            Choose a topic
-          </button>
+        {submissionError && <p className="notice bad" role="alert" style={{ marginTop: '1rem' }}>{submissionError} Your answers are still here.</p>}
+        <div className="submit-row">
+          {allAnswered() ? <span>All {questions.length} questions answered.</span> : <button className="btn back-btn" type="button" onClick={() => {
+            const first = questions.findIndex((_, i) => !answers[i]?.trim());
+            const input = document.querySelectorAll('.question-card')[first]?.querySelector('input, textarea');
+            input?.scrollIntoView({ block: 'center' });
+            input?.focus({ preventScroll: true });
+          }}>{questions.length - answeredCount} left. Go to the next unanswered question</button>}
+          <button className="btn" onClick={handleSubmit} disabled={submitting || !allAnswered()}>{submitting ? 'Marking your answers…' : `Submit ${title}`}</button>
         </div>
-      </div>
-    );
-  }
-
-  if (!examStarted) {
-    return (
-      <div className="page" style={{ paddingTop: '2rem', maxWidth: 760 }}>
-        <div className="card" style={{ padding: '2rem' }}>
-          <h1>Test A — Baseline Examination</h1>
-          <h2 style={{ marginTop: 12 }}>{topicTitle}</h2>
-          <p style={{ marginTop: 12 }}>{questions.length} questions · {totalMarks} marks · 30 minutes</p>
-          <p>Answer five multiple-choice questions and four written questions. Your answers are saved in this tab as you work.</p>
-          <AssessmentRules />
-          <button className="btn" onClick={() => { window.scrollTo(0, 0); setStartTime(Date.now()); setExamStarted(true); }}>Start Test A</button>
-        </div>
-      </div>
-    );
-  }
-
-  const mcqQuestions   = questions.filter(q => q.type === 'mcq');
-  const descQuestions  = questions.filter(q => q.type === 'descriptive');
-  const answeredCount  = Object.keys(answers).filter(k => String(answers[k]).trim() !== '').length;
-
-  return (
-    <div className="page" style={{ paddingTop: '1.5rem', maxWidth: '860px' }}>
-
-      <AssessmentProtocolNotice protocol={protocol} submitting={submitting} />
-      <div inert={Boolean(submitting || protocol.warning || protocol.endReason)} style={{ display: 'contents' }}>
-
-      {/* Header */}
-      <div style={{
-        width: '100%', background: '#edf2ff',
-        borderRadius: '10px', padding: '1.5rem',
-        border: '2px solid #425fbe',
-        marginBottom: '2rem', color: '#152449',
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem'
-      }}>
-        <div>
-          <div style={{ fontSize: '0.8rem', fontWeight: 700, letterSpacing: '1px', textTransform: 'uppercase',
-            color: '#425fbe', marginBottom: '4px' }}>
-            Test A — Baseline Examination
-          </div>
-          <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#152449' }}>{topicTitle}</div>
-          <div style={{ fontSize: '0.85rem', color: '#53627e', marginTop: '6px' }}>
-            Language: {language} · {questions.length} questions · {totalMarks} total marks
-            <br />Time remaining: {Math.floor(protocol.timeLeft / 60)}:{String(protocol.timeLeft % 60).padStart(2, '0')} · Departures: {protocol.warningCount}/3
-          </div>
-        </div>
-        <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: '0.82rem', color: '#53627e' }}>Answered</div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 900,
-            color: answeredCount === questions.length ? '#7d9875' : '#857455' }}>
-            {answeredCount}/{questions.length}
-          </div>
-        </div>
-      </div>
-
-      {/* Instructions */}
-      <div style={{
-        background: '#f1eee1', border: '1px solid #c6b993', borderRadius: '12px',
-        padding: '1rem 1.3rem', marginBottom: '2rem', width: '100%', fontSize: '0.9rem', color: '#736247'
-      }}>
-        <strong> Instructions:</strong> Answer all questions carefully.
-        MCQs are worth 1 mark each.
-        Descriptive questions are worth 5 marks each. Total marks: <strong>{totalMarks}</strong>.
-      </div>
-
-      {/* MCQ Section */}
-      {mcqQuestions.length > 0 && (
-        <div style={{ width: '100%', marginBottom: '2rem' }}>
-          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem', color: '#152449',
-            borderBottom: '2px solid #3453df', paddingBottom: '8px', marginBottom: '1.2rem' }}>
-            Section A — Multiple Choice Questions (1 mark each)
-          </h3>
-          {mcqQuestions.map((q, sectionIdx) => {
-            const globalIdx = questions.indexOf(q);
-            return (
-              <div key={globalIdx} className="question-card" style={{ marginBottom: '1.2rem' }}>
-                <div className="weight-badge">1 mark</div>
-                <div className="question-text" style={{ fontSize: '1.05rem', paddingRight: '80px' }}>
-                  Q{sectionIdx + 1}. {cleanMathText(q.text)}
-                </div>
-                <div className="options-container">
-                  {(q.options || []).map((opt, oIdx) => (
-                    <label key={oIdx}
-                      className={`option-label ${answers[String(globalIdx)] === String(oIdx) ? 'selected' : ''}`}>
-                      <input type="radio" className="option-input"
-                        name={`q_${globalIdx}`}
-                        onChange={() => handleAnswer(globalIdx, String(oIdx))}
-                        checked={answers[String(globalIdx)] === String(oIdx)} />
-                      <div className="custom-radio" />
-                      <span className="option-text">
-                        <span style={{ fontWeight: 700, marginRight: '6px' }}>
-                          {String.fromCharCode(65 + oIdx)}.
-                        </span>
-                        {cleanMathText(opt)}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Descriptive Section */}
-      {descQuestions.length > 0 && (
-        <div style={{ width: '100%', marginBottom: '2rem' }}>
-          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem', color: '#152449',
-            borderBottom: '2px solid #6554a1', paddingBottom: '8px', marginBottom: '1.2rem' }}>
-            Section B — Descriptive Questions (5 marks each)
-          </h3>
-          {descQuestions.map((q, sectionIdx) => {
-            const globalIdx = questions.indexOf(q);
-            return (
-              <div key={globalIdx} className="question-card" style={{ marginBottom: '1.2rem' }}>
-                <div className="weight-badge" style={{ background: '#f0eee5', color: '#6554a1', borderColor: '#d3ceb9' }}>
-                  5 marks
-                </div>
-                <div className="question-text" style={{ fontSize: '1.05rem', paddingRight: '80px' }}>
-                  Q{mcqQuestions.length + sectionIdx + 1}. {cleanMathText(q.text)}
-                </div>
-                <textarea
-                  maxLength={4000}
-                  aria-label={`Question ${globalIdx + 1} written answer`}
-                  placeholder="Write a detailed answer (1-2 paragraphs with examples)..."
-                  value={answers[String(globalIdx)] || ''}
-                  onChange={e => handleAnswer(globalIdx, e.target.value)}
-                  rows={8}
-                  style={{
-                    width: '100%', padding: '0.9rem', borderRadius: '10px',
-                    border: '1.5px solid #dce2f1',
-                    fontSize: '1rem', outline: 'none', resize: 'vertical', color: '#304059',
-                    background: '#f6f8fe', lineHeight: '1.7',
-                    fontFamily: language === 'Tamil' ? "'Noto Sans Tamil', sans-serif" : 'inherit'
-                  }}
-                  onFocus={e => e.target.style.borderColor = '#6554a1'}
-                  onBlur={e => e.target.style.borderColor = '#dce2f1'}
-                />
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Submit */}
-      <div style={{ width: '100%', marginBottom: '3rem' }}>
-        {submissionError && <p role="alert" style={{ color: '#8c4740', marginBottom: 12 }}>{submissionError} Your answers are still here.</p>}
-        {!allAnswered() && (
-          <div style={{
-            background: '#f5eeea', border: '1px solid #dbc3b7', borderRadius: '10px',
-            padding: '0.8rem 1.2rem', marginBottom: '1rem', color: '#8c4740', fontSize: '0.9rem'
-          }}>
-             Please answer all {questions.length} questions before submitting.
-            ({answeredCount}/{questions.length} answered)
-            <button className="btn back-btn" type="button" onClick={() => {
-              const first = questions.findIndex((_, i) => !answers[i]?.trim());
-              const input = document.querySelectorAll('.question-card')[first]?.querySelector('input, textarea');
-              input?.scrollIntoView({ block: 'center' });
-              input?.focus({ preventScroll: true });
-            }}>Go to first unanswered question</button>
-          </div>
-        )}
-        <button
-          onClick={handleSubmit}
-          disabled={submitting || !allAnswered()}
-          className="btn primary-btn"
-          style={{
-            width: '100%', fontSize: '1.1rem',
-            background: submitting ? '#53627e' : '#3453df',
-            opacity: (!allAnswered() && !submitting) ? 0.5 : 1,
-            cursor: (!allAnswered() && !submitting) ? 'not-allowed' : 'pointer',
-          }}
-        >
-          {submitting
-            ? ' Evaluating answers and saving results...'
-            : `Submit Test A — ${totalMarks} Total Marks`
-          }
-        </button>
-      </div>
       </div>
     </div>
-  );
+  </>;
 }

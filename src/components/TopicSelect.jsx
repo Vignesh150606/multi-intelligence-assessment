@@ -1,11 +1,8 @@
-// src/components/TopicSelect.jsx
 // Step after Results: student selects a Class 6 Science topic and preferred language.
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { KeyRound } from 'lucide-react';
 import { assessmentApi, cloudflareDemo, loadDemoCurriculum, textbookApi } from '../utils/api';
-
-const TERM_COLORS = { 1: '#3453df', 2: '#52715b', 3: '#6554a1' };
-const TERM_LABELS = { 1: 'Term 1', 2: 'Term 2', 3: 'Term 3' };
 
 export default function TopicSelect({ user }) {
   const navigate = useNavigate();
@@ -19,13 +16,17 @@ export default function TopicSelect({ user }) {
   const [loadingSubtopics, setLoadingSubtopics] = useState(false);
   const [sectionError, setSectionError] = useState(null);
   const topicSectionRef = useRef(null);
-  const chapterListRef = useRef(null);
+  const [term, setTerm] = useState(1);
+  const [startError, setStartError] = useState('');
   const [language, setLanguage]         = useState('English');
   const [dominantIntel, setDominantIntel] = useState(
     location.state?.dominantIntel ||
     sessionStorage.getItem('dominantIntelligence') ||
     'Spatial'
   );
+  const [features,setFeatures] = useState({});
+  const [useAI,setUseAI] = useState(false);
+  useEffect(()=>{if (cloudflareDemo) fetch('/api/features').then(r=>r.json()).then(setFeatures).catch(()=>{});},[]);
   const [creating, setCreating]         = useState(false);
 
   // Fetch topics and user's dominant intelligence
@@ -42,13 +43,14 @@ export default function TopicSelect({ user }) {
         ]);
         if (!assessRes.ok) throw new Error('Could not load learning choices');
         const assessData = await assessRes.json();
-        if (!cloudflareDemo && (!Array.isArray(assessData) || !['Spatial', 'Linguistic', 'Musical'].every(
+        if ((!cloudflareDemo || userId === "student") && (!Array.isArray(assessData) || !['Spatial', 'Linguistic', 'Musical'].every(
           type => assessData.some(row => row.type === type && row.is_completed)))) {
           navigate('/results', { replace: true });
           return;
         }
 
         setTopics(topicsData.topics || []);
+        if (topicsData.topics?.length) { setLoadingSubtopics(true); setSelectedTopic(topicsData.topics[0]); }
 
         // Calculate dominant intelligence
         if (Array.isArray(assessData) && assessData.length) {
@@ -59,7 +61,7 @@ export default function TopicSelect({ user }) {
           }
         }
       } catch {
-        setError('Failed to load topics. Is the backend running?');
+        setError('The chapters did not load. Check your connection, then try again.');
       } finally {
         setLoading(false);
       }
@@ -69,7 +71,6 @@ export default function TopicSelect({ user }) {
 
   useEffect(() => {
     if (!selectedTopic) return;
-    topicSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     const controller = new AbortController();
     const choices = cloudflareDemo ? loadDemoCurriculum(controller.signal, `${selectedTopic.key}-${language}`).then(data => ({
       topics: Object.values(data)
@@ -86,10 +87,6 @@ export default function TopicSelect({ user }) {
     return () => controller.abort();
   }, [selectedTopic, language]);
 
-  useEffect(() => {
-    if (subtopics.length) topicSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [subtopics]);
-
   const chooseChapter = chapter => {
     if (selectedTopic?.key === chapter.key) return;
     setSelectedTopic(chapter);
@@ -97,6 +94,20 @@ export default function TopicSelect({ user }) {
     setSubtopics([]);
     setSectionError(null);
     setLoadingSubtopics(true);
+    // On narrow screens the topics sit below the chapters.
+    if (window.matchMedia('(max-width: 860px)').matches) topicSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const chooseTerm = value => {
+    setTerm(value);
+    const first = topics.find(t => t.term === value);
+    if (first && selectedTopic?.term !== value) {
+      setSelectedTopic(first);
+      setSelectedSubtopic(null);
+      setSubtopics([]);
+      setSectionError(null);
+      setLoadingSubtopics(true);
+    }
   };
 
   const chooseLanguage = lang => {
@@ -112,6 +123,7 @@ export default function TopicSelect({ user }) {
     if (!selectedTopic || !selectedSubtopic) return;
     const activeIntel = dominantIntel || sessionStorage.getItem('dominantIntelligence') || 'Spatial';
     setCreating(true);
+    setStartError('');
 
     try {
       const res = await fetch(`${assessmentApi}/api/sessions`, {
@@ -123,7 +135,7 @@ export default function TopicSelect({ user }) {
           topicKey: selectedTopic.key,
           subtopicKey: selectedSubtopic.key,
           language,
-          dominantIntelligence: activeIntel,
+          dominantIntelligence: activeIntel, useAI,
         }),
       });
 
@@ -136,6 +148,8 @@ export default function TopicSelect({ user }) {
       // Clear stale exam results from any previous session so they cannot bleed into this new one
       sessionStorage.removeItem('examResult_baseline');
       sessionStorage.removeItem('baselineDraft');
+      sessionStorage.removeItem('finalDraft');
+      sessionStorage.removeItem('examResult_final');
       sessionStorage.removeItem('textbookReadSessionId');
       // Store session ID in sessionStorage so it survives page navigation
       sessionStorage.setItem('currentSessionId', String(session.id));
@@ -148,190 +162,67 @@ export default function TopicSelect({ user }) {
 
       navigate('/textbook-learn');
     } catch (e) {
-      alert(e.message || 'Failed to start session. Please try again.');
+      setStartError(e.message || 'The lesson did not open. Try again.');
       setCreating(false);
     }
   };
 
-  if (loading) {
-    return (
-      <div className="page">
-        <div style={{ textAlign: 'center', paddingTop: '4rem' }}>
-          <h2 className="glow-text">Loading Topics...</h2>
-        </div>
+  if (error) return <div className="page"><p className="notice bad" role="alert">{error}</p><button className="btn" onClick={() => window.location.reload()}>Try again</button></div>;
+  if (loading) return <div className="page"><div className="skeleton" role="status" aria-label="Loading chapters"><i /><i /><i /><i /></div></div>;
+
+  const tamil = language === 'Tamil';
+  const title = chapter => tamil ? chapter.titleTa : chapter.titleEn;
+  const lang = tamil ? 'ta' : 'en';
+
+  return <div className="page">
+    <div className="page-head">
+      <div>
+        <h1>Choose a topic</h1>
+        <p>Read the lesson first. Test A follows, with 5 multiple-choice and 4 written questions for 25 marks.</p>
       </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="page">
-        <div className="card" style={{ textAlign: 'center', color: '#9b514b' }}>
-          <p> {error}</p>
-          <button className="btn back-btn" onClick={() => navigate('/results')}>← My progress</button>
-        </div>
-      </div>
-    );
-  }
-
-  // Group topics by term
-  const grouped = topics.reduce((acc, t) => {
-    if (!acc[t.term]) acc[t.term] = [];
-    acc[t.term].push(t);
-    return acc;
-  }, {});
-
-  const topicTitle = selectedSubtopic?.title;
-
-  return (
-    <div className="page topic-page" style={{ paddingTop: '2rem', maxWidth: '860px' }}>
-      <button className="btn back-btn" onClick={() => navigate('/results')}>← My progress</button>
-
-      <h1 className="section-title">Class 6 science</h1>
-      <p className="lesson-brief">Choose a topic to read before Test A. The test has 5 multiple-choice and 4 written questions for a total of 25 marks.</p>
-
-      {/* Language Selection */}
-      <div style={{ width: '100%', marginBottom: '2rem' }}>
-        <h3 style={{ fontSize: '1.1rem', color: '#152449', marginBottom: '0.8rem', fontFamily: 'var(--font-display)' }}>
-           Reading language
-        </h3>
-        <div style={{ display: 'flex', gap: '1rem' }}>
-          {['English', 'Tamil'].map(lang => (
-            <button
-              key={lang}
-              aria-pressed={language === lang}
-              onClick={() => chooseLanguage(lang)}
-              style={{
-                flex: 1, padding: '0.9rem', borderRadius: '12px', fontWeight: 700,
-                fontSize: '1rem', cursor: 'pointer', transition: 'all 0.2s',
-                border: language === lang ? '2px solid #3453df' : '2px solid #dce2f1',
-                background: language === lang ? '#ebf1ff' : 'white',
-                color: language === lang ? '#3453df' : '#53627e',
-                boxShadow: language === lang ? '0 0 0 4px rgba(52,83,223,0.15)' : 'none',
-              }}
-            >
-              {lang === 'English' ? ' English' : ' தமிழ்'}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Topic Cards by Term */}
-      <div ref={chapterListRef} style={{ width: '100%', scrollMarginTop: 20 }}>
-        <h3 style={{ fontSize: '1.1rem', color: '#152449', marginBottom: '1.2rem', fontFamily: 'var(--font-display)' }}>
-           1. Choose a chapter
-        </h3>
-        <div className="chapter-grid">{[1, 2, 3].filter(term => grouped[term]?.length).map(term => (
-          <div key={term} className="chapter-card-list">
-            <div style={{
-              display: 'inline-flex', alignItems: 'center', gap: '8px',
-              background: `${TERM_COLORS[term]}18`, border: `1px solid ${TERM_COLORS[term]}40`,
-              borderRadius: '10px', padding: '4px 14px', marginBottom: '0.8rem',
-              color: TERM_COLORS[term], fontWeight: 700, fontSize: '0.88rem'
-            }}>
-               {TERM_LABELS[term]}
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-              {(grouped[term] || []).map(topic => {
-                const title = language === 'English' ? topic.titleEn : topic.titleTa;
-                const isSelected = selectedTopic?.key === topic.key;
-                return (
-                  <button
-                    type="button"
-                    aria-pressed={isSelected}
-                    key={topic.key}
-                    onClick={() => chooseChapter(topic)}
-                    style={{
-                      padding: '1rem 1.3rem', borderRadius: '14px', cursor: 'pointer',
-                      transition: 'all 0.2s ease', display: 'flex', alignItems: 'center', gap: '1rem',
-                      width: '100%', textAlign: 'left', fontFamily: 'inherit',
-                      border: isSelected ? `2px solid ${TERM_COLORS[term]}` : '2px solid #dce2f1',
-                      background: isSelected ? `${TERM_COLORS[term]}10` : 'white',
-                      boxShadow: isSelected ? `0 0 0 3px ${TERM_COLORS[term]}25` : '0 1px 3px rgba(0,0,0,0.05)',
-                    }}
-                  >
-                    <div style={{
-                      width: '36px', height: '36px', borderRadius: '10px',
-                      background: `${TERM_COLORS[term]}20`, display: 'flex',
-                      alignItems: 'center', justifyContent: 'center',
-                      color: TERM_COLORS[term], fontWeight: 800, fontSize: '0.95rem',
-                      flexShrink: 0
-                    }}>
-                      {topic.chapter}
-                    </div>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 600, color: '#152449', fontSize: '1rem' }}>{title}</div>
-                      <div style={{ fontSize: '0.82rem', color: '#53627e', marginTop: '2px' }}>
-                        Chapter {topic.chapter}
-                      </div>
-                    </div>
-                    {isSelected && (
-                      <div style={{ color: TERM_COLORS[term], fontSize: '1.3rem' }}>✓</div>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ))}</div>
-      </div>
-
-      {selectedTopic && (
-        <section ref={topicSectionRef} aria-labelledby="chapter-topics-title" style={{ width: '100%', marginTop: '1.5rem', padding: '1.5rem', background: '#f6f8fe', border: '1px solid #c6cdbd', borderRadius: 16, scrollMarginTop: 20 }}>
-          <h3 id="chapter-topics-title" style={{ color: '#152449', marginBottom: 8 }}>
-            2. Choose a topic in {language === 'English' ? selectedTopic.titleEn : selectedTopic.titleTa}
-          </h3>
-          <p style={{ color: '#53627e', marginBottom: 16 }}>Select one textbook topic to study and practise.</p>
-          <button type="button" className="btn back-btn" onClick={() => chapterListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Choose another chapter ↑</button>
-          {loadingSubtopics && <p role="status">Reading chapter topics from your textbook…</p>}
-          {sectionError && <p role="alert" style={{ color: '#8c4740' }}>{sectionError}</p>}
-          {!loadingSubtopics && !sectionError && subtopics.length === 0 && <p>No readable topics were found in this chapter. Please choose another chapter.</p>}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 12 }}>
-            {subtopics.map(section => (
-              <button type="button" key={section.key} aria-pressed={selectedSubtopic?.key === section.key}
-                onClick={() => setSelectedSubtopic(section)}
-                style={{ padding: 16, textAlign: 'left', font: 'inherit', cursor: 'pointer', borderRadius: 12,
-                  border: selectedSubtopic?.key === section.key ? '2px solid #3453df' : '2px solid #dce2f1',
-                  background: selectedSubtopic?.key === section.key ? '#ebf1ff' : '#fff', color: '#152449' }}>
-                <strong>{section.key} · {section.title}</strong>
-                {section.page_start != null && section.page_end != null && (
-                  <span style={{ display: 'block', color: '#53627e', fontSize: '.85rem', marginTop: 6 }}>Textbook PDF pages {section.page_start}–{section.page_end}</span>
-                )}
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Start Button */}
-      <div style={{ width: '100%', marginTop: '1.5rem', paddingBottom: '3rem' }}>
-        {selectedSubtopic ? (
-          <button
-            className="btn primary-btn"
-            onClick={handleStart}
-            disabled={creating}
-            style={{
-              width: '100%', padding: '1.1rem', borderRadius: '14px', border: 'none',
-              background: '#3453df',
-              color: 'white', fontWeight: 800, fontSize: '1.1rem', cursor: 'pointer',
-              boxShadow: 'none', transition: 'all 0.2s',
-              opacity: creating ? 0.7 : 1,
-            }}
-          >
-            {creating
-              ? ' Setting up session...'
-              : `Read ${cloudflareDemo ? 'lesson' : 'textbook'} "${topicTitle}" in ${language} →`
-            }
-          </button>
-        ) : (
-          <div style={{
-            textAlign: 'center', padding: '1rem', color: '#53627e',
-            border: '2px dashed #dce2f1', borderRadius: '14px', fontSize: '0.95rem'
-          }}>
-             {selectedTopic ? 'Choose a topic within your chapter to continue' : 'Select a chapter, then choose a topic to continue'}
-          </div>
-        )}
+      <div className="segments" role="group" aria-label="Reading language">
+        {['English', 'Tamil'].map(value => <button key={value} lang={value === 'Tamil' ? 'ta' : 'en'} aria-pressed={language === value} onClick={() => chooseLanguage(value)}>{value === 'Tamil' ? 'தமிழ்' : value}</button>)}
       </div>
     </div>
-  );
+
+    <div className="panel picker">
+      <section aria-label="Chapters">
+        <div className="segments wide" role="group" aria-label="Term" style={{ marginBottom: '1rem' }}>
+          {[1, 2, 3].map(value => <button key={value} aria-pressed={term === value} onClick={() => chooseTerm(value)}>Term {value}</button>)}
+        </div>
+        <div className="choices" lang={lang}>
+          {topics.filter(t => t.term === term).map(chapter => <button className="choice" key={chapter.key} aria-pressed={selectedTopic?.key === chapter.key} onClick={() => chooseChapter(chapter)}>
+            <span className="num">{chapter.chapter}</span>{title(chapter)}
+          </button>)}
+        </div>
+      </section>
+      <section ref={topicSectionRef} aria-live="polite" aria-busy={loadingSubtopics}>
+        <h2 lang={lang}>{selectedTopic ? title(selectedTopic) : 'Topics'}</h2>
+        {loadingSubtopics && <div className="skeleton" aria-label="Loading topics"><i /><i /></div>}
+        {sectionError && <p className="notice bad" role="alert">{sectionError}</p>}
+        <div className="choices" lang={lang}>
+          {subtopics.map(section => <button className="choice" key={section.key} aria-pressed={selectedSubtopic?.key === section.key} onClick={() => setSelectedSubtopic(section)}>
+            <span className="num">{section.key}</span>{section.title}
+            {section.page_start != null && <small className="num" lang="en">{section.page_start === section.page_end ? `p. ${section.page_start}` : `pp. ${section.page_start}–${section.page_end}`}</small>}
+          </button>)}
+        </div>
+      </section>
+    </div>
+
+    {cloudflareDemo && <div className="aside-row">
+      {features.gemini
+        ? <label className="check"><input type="checkbox" checked={useAI} onChange={e => setUseAI(e.target.checked)} /><span>Write the tests with Gemini and use AI marking. Your written answers will be sent to Gemini.</span></label>
+        : <ApiKeyNotice name="Gemini">AI-written tests and AI marking are off. The standard tests work without it.</ApiKeyNotice>}
+      <button className="btn secondary-btn" disabled={!selectedTopic} onClick={() => navigate('/practice', { state: { chapter: selectedTopic, language } })}>Practise this chapter</button>
+    </div>}
+
+    <div className="panel launch">
+      <p>{startError ? <span role="alert" style={{ color: 'var(--bad)' }}>{startError}</span> : selectedSubtopic ? <strong lang={lang}>{selectedSubtopic.key} {selectedSubtopic.title}</strong> : 'Select a topic to continue.'}</p>
+      <button className="btn" onClick={handleStart} disabled={creating || !selectedSubtopic}>{creating ? 'Opening lesson…' : 'Read this lesson'}</button>
+    </div>
+  </div>;
+}
+
+export function ApiKeyNotice({ name, children }) {
+  return <p className="notice warn"><KeyRound size={18} aria-hidden="true" /><span><strong>{name} API key needed.</strong> {children}</span></p>;
 }

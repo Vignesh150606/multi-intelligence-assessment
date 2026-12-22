@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
 
 export default function Auth({ onLogin }) {
   const [isLogin, setIsLogin] = useState(true);
@@ -25,11 +24,11 @@ export default function Auth({ onLogin }) {
   const handleSignUp = (e) => {
     e.preventDefault();
     const newErrors = {};
-    if (!fullName) newErrors.fullName = 'Full Name is required';
-    if (!validateEmail(email)) newErrors.email = 'Valid email is required';
-    if (password.length < 8) newErrors.password = 'Password must be at least 8 characters';
-    if (password !== confirmPassword) newErrors.confirmPassword = 'Passwords do not match';
-    if (!age) newErrors.age = 'Age is required';
+    if (!fullName) newErrors.fullName = 'Enter your full name';
+    if (!validateEmail(email)) newErrors.email = 'Enter a valid email address';
+    if (password.length < 8) newErrors.password = 'Use at least 8 characters';
+    if (password !== confirmPassword) newErrors.confirmPassword = 'The passwords do not match';
+    if (!age) newErrors.age = 'Enter your age';
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -54,7 +53,7 @@ export default function Auth({ onLogin }) {
   const handleSignIn = (e) => {
     e.preventDefault();
     const newErrors = {};
-    if (!validateEmail(email)) newErrors.email = 'Valid email is required';
+    if (!validateEmail(email)) newErrors.email = 'Enter a valid email address';
     if (!password) newErrors.password = 'Password is required';
 
     if (Object.keys(newErrors).length > 0) {
@@ -80,7 +79,7 @@ export default function Auth({ onLogin }) {
     <section className="auth-form-card" aria-labelledby="auth-heading">
         <h2 id="auth-heading">{isLogin ? 'Welcome back' : 'Create an account'}</h2>
         <p>{isLogin ? 'Sign in and pick up where you left off.' : 'Create your student account to get started.'}</p>
-        <div className="auth-tabs" role="group" aria-label="Account access">
+        <div className="segments auth-tabs" role="group" aria-label="Account access">
           <button type="button" aria-pressed={isLogin} onClick={() => toggleMode(true)}>Sign in</button>
           <button type="button" aria-pressed={!isLogin} onClick={() => toggleMode(false)}>Create account</button>
         </div>
@@ -99,7 +98,7 @@ export default function Auth({ onLogin }) {
             <input id="confirm-password" autoComplete="new-password" type={showConfirmPassword ? 'text' : 'password'} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} />
             <button type="button" aria-label={showConfirmPassword ? 'Hide confirmation password' : 'Show confirmation password'} onClick={() => setShowConfirmPassword(!showConfirmPassword)}>{showConfirmPassword ? 'Hide' : 'Show'}</button>
           </div>{fieldError('confirmPassword')}</div>}
-          <button type="submit" className="btn primary-btn">{isLogin ? 'Continue to your dashboard' : 'Create account'}<ArrowRight size={16} /></button>
+          <button type="submit" className="btn primary-btn">{isLogin ? 'Continue to your dashboard' : 'Create account'}</button>
         </form>
         <p className="auth-switch">{isLogin ? 'New to Multi Intelligence? ' : 'Already have an account? '}<button type="button" className="text-button" onClick={() => toggleMode(!isLogin)}>{isLogin ? 'Get started' : 'Sign in'}</button></p>
       </section>

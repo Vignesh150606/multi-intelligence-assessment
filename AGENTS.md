@@ -7,7 +7,8 @@ This application assesses spatial, linguistic, and musical intelligence. The rep
 - `src/`: React entry points, application routing, and shared CSS. Feature screens live in `src/components/`; helpers live in `src/utils/`.
 - `public/` and `src/assets/`: assessment media and frontend images.
 - `backend/server.js` and `backend/database.js`: Express API and SQLite persistence (`backend/app.db`).
-- `backend/main.py`: FastAPI service for textbook extraction, Test A generation, and answer evaluation. Curriculum data lives in `topic_questions.py` and `topic_textbooks.py`.
+- `backend/main.py`: FastAPI service for textbook extraction, Test A generation, and answer evaluation. Curriculum data lives in `topic_textbooks.py`, `topic_facts.py` (the facts behind Test A and Test B) and `topic_questions.py` (public practice only; its answers are visible, so never use it for a test).
+- `cloudflare/`: the hosted Worker, accounts, optional Gemini and YouTube services, and D1 migrations. After changing facts or lessons run `python backend/export_curriculum.py`, because the build only exports when the files are missing.
 - `books/`: locally supplied textbook PDFs; see its README for expected filenames. Extracted images live in `backend/static/`.
 
 ## Build, Test, and Development Commands
@@ -22,7 +23,7 @@ Install Python dependencies with `python -m pip install -r backend/requirements.
 
 ## Coding Style & Naming Conventions
 
-Use ES modules and functional React components. Name component files in PascalCase (for example, `TopicSelect.jsx`), JavaScript helpers in camelCase, and Python modules/functions in snake_case. Match surrounding formatting: frontend code generally uses two-space indentation, while backend code uses four spaces. Preserve each file's existing quote and semicolon style. ESLint is configured; no dedicated formatter is configured. Reuse the muted ivory/sage tokens and shared controls in `src/index.css`; use `SiteChrome.jsx` for the website header/footer. Keep keyboard focus visible and support narrow screens.
+Use ES modules and functional React components. Name component files in PascalCase (for example, `TopicSelect.jsx`), JavaScript helpers in camelCase, and Python modules/functions in snake_case. Match surrounding formatting: frontend code generally uses two-space indentation, while backend code uses four spaces. Preserve each file's existing quote and semicolon style. ESLint is configured; no dedicated formatter is configured. Reuse the tokens and shared classes in `src/theme.css` (rules in `DESIGN.md`); `SiteChrome.jsx` holds the sidebar, focus header and footer. Keep keyboard focus visible and support narrow screens.
 
 ## Testing Guidelines
 
@@ -34,4 +35,4 @@ The Git history uses concise subjects with conventional prefixes, such as `feat:
 
 ## Security & Configuration
 
-Store optional `GEMINI_API_KEY` in `backend/.env`. Keep secrets, SQLite databases, Python caches and textbook PDFs out of commits. This checkout contains Phase 1 only: registration, three intelligence assessments, profiling, topic selection, textbook reading and Test A. Do not add later learning modules, Test B or performance comparison without a new user request.
+Store optional `GEMINI_API_KEY` in `backend/.env`. Keep secrets, SQLite databases, Python caches and textbook PDFs out of commits. The Cloudflare site covers the whole flow: accounts or guest access, three assessments, reading, Test A, study activities, Test B, comparison and history. The local Express and FastAPI app stops after Test A. Keep Test A answers closed until Test B is submitted.

@@ -8,12 +8,12 @@
     "build": "vite build",
     "build:cloudflare": "node scripts/prepare-cloudflare.mjs && cf build --mode cloudflare",
     "deploy:cloudflare": "node scripts/prepare-cloudflare.mjs && cf deploy --mode cloudflare --no-provision",
-    "render:desk": "node scripts/render-desk.mjs",
     "render:spatial": "node scripts/render-cube.mjs && node scripts/render-spatial.mjs && node scripts/render-pictures.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/anek-tamil": "^5.3.1",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/outfit": "^5.3.1",
     "bcryptjs": "^3.0.3",

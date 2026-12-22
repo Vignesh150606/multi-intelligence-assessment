@@ -1,62 +1,75 @@
-import Activities from './Activities';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { assessmentApi, cloudflareDemo } from '../utils/api';
+import { activities } from './studyIdeas';
+import { HistoryRows } from './Learning';
 
 export default function Dashboard({ user }) {
   const navigate = useNavigate();
-  const [completed, setCompleted] = useState({
-    Spatial: null,
-    Linguistic: null,
-    Musical: null
-  });
-  const [loading, setLoading] = useState(true);
-
+  const [scores, setScores] = useState(null);
+  const [lessons, setLessons] = useState([]);
   const [error, setError] = useState(false);
+
   useEffect(() => {
-    fetch(`${assessmentApi}/api/assessments/${user.id}`, { cache: 'no-store' })
-      .then(res => {
-        if (!res.ok) throw new Error();
-        return res.json();
-      })
-      .then(data => {
-        const comp = { Spatial: null, Linguistic: null, Musical: null };
-        if (Array.isArray(data)) {
-            data.forEach(assessment => {
-                if (assessment.is_completed && comp[assessment.type] !== undefined) comp[assessment.type] = assessment.score;
-            });
-        }
-        setCompleted(comp);
-      })
-      .catch(() => setError(true))
-      .finally(() => setLoading(false));
+    const controller = new AbortController();
+    const load = path => fetch(assessmentApi + path, { signal: controller.signal, cache: 'no-store' }).then(res => {
+      if (!res.ok) throw new Error('Could not load your progress');
+      return res.json();
+    });
+    load(`/api/assessments/${user.id}`)
+      .then(rows => setScores(Object.fromEntries(rows.filter(row => row.is_completed).map(row => [row.type, row.score]))))
+      .catch(() => { if (!controller.signal.aborted) setError(true); });
+    if (cloudflareDemo) load('/api/history').then(setLessons).catch(() => {});
+    return () => controller.abort();
   }, [user.id]);
 
+  if (error) return <div className="page"><h1>Your progress did not load</h1><p>Check your connection, then try again.</p><button className="btn" onClick={() => window.location.reload()}>Try again</button></div>;
+  if (!scores) return <div className="page"><div className="skeleton" role="status" aria-label="Loading your progress"><i /><i /><i /><i /></div></div>;
 
-  if (error) return <div className="page"><p role="alert">Couldn’t load your progress.</p><button className="btn" onClick={() => window.location.reload()}>Try again</button></div>;
-  if (loading) return <div className="page"><p role="status">Preparing your dashboard…</p></div>;
-  const completedCount = Object.values(completed).filter(score => score !== null).length;
-  return <div className="wrap hub" id="page-dashboard">
-    <section className="overview">
+  const guest = cloudflareDemo && user.id === 'demo';
+  const pending = activities.filter(({ name }) => scores[name] == null);
+  const next = pending[0];
+  const canStudy = guest || !next;
+
+  return <div className="page">
+    <div className="page-head"><div>
+      <h1>{guest ? 'Welcome' : `Welcome, ${user.username}`}</h1>
+      <p>{guest ? 'You are exploring as a guest. Create an account from the home page to keep your results.' : `${3 - pending.length} of 3 assessments complete.`}</p>
+    </div></div>
+
+    <section className="next" aria-labelledby="next-step">
       <div>
-        <h1>{cloudflareDemo ? 'Your study space' : `Welcome, ${user.username}`}</h1>
-        <p>{completedCount === 3 ? 'You’ve completed all three assessments. Review your results or start a lesson.' : 'Choose an assessment to see its instructions before you start.'}</p>
+        <h2 id="next-step">{next ? `Next: ${next.name} assessment` : lessons.length ? 'Next: choose another lesson' : 'Next: choose your first lesson'}</h2>
+        <p>{next ? `${next.detail}, ${next.minutes} minutes. The timer starts only after you read the instructions.` : 'Pick a science topic. Read it, then take Test A.'}</p>
       </div>
-      <button className="progress-link" onClick={() => navigate('/results')}>
-        <span>{completedCount} of 3 complete <ArrowRight size={18}/></span>
-        <progress max="3" value={completedCount}/>
-        View my progress
-      </button>
+      <button className="btn" onClick={() => navigate(next ? '/' + next.name.toLowerCase() : '/topic-select')}>{next ? 'View instructions' : 'Choose a topic'}</button>
     </section>
-    <h2>Your assessments</h2>
-    <Activities scores={completed}/>
-    <section className="study-link">
-      <BookOpen size={32}/>
-      <div><h3>Class 6 science</h3>
-        <p>{cloudflareDemo ? 'Explore all three terms in English or Tamil.' : completedCount === 3 ? 'Choose a chapter to study before Test A.' : 'Complete all three assessments to unlock the textbook and Test A.'}</p>
-      </div>
-      {(cloudflareDemo || completedCount === 3) && <button className="btn" onClick={() => navigate('/topic-select')}>Study & test <ArrowRight size={17}/></button>}
+
+    <section className="block" aria-labelledby="assessments">
+      <h2 id="assessments">Assessments</h2>
+      <div className="panel rows">{activities.map(({ name, Icon, measures, detail, minutes }) => {
+        const done = scores[name] != null;
+        return <button className="row task-row" key={name} data-kind={name} onClick={() => navigate(done && name !== 'Spatial' ? '/results' : '/' + name.toLowerCase())}>
+          <Icon size={22} aria-hidden="true" />
+          <span><strong>{name}</strong><small>{measures}</small></span>
+          <small className="when">{detail}<br />{minutes} minutes</small>
+          <span className={done ? 'status done num' : 'status'}>{done ? `Scored ${scores[name]}%` : 'Not taken'}</span>
+          <ChevronRight className="go" size={20} aria-hidden="true" />
+        </button>;
+      })}</div>
+    </section>
+
+    <section className="block" aria-labelledby="lessons">
+      <h2 id="lessons">{lessons.length ? 'Recent lessons' : 'Science lessons'}</h2>
+      {lessons.length > 0 ? <>
+        <HistoryRows rows={lessons.slice(0, 3)} />
+        <p style={{ marginTop: '1rem' }}><button className="btn secondary-btn" onClick={() => navigate('/topic-select')}>Choose another topic</button></p>
+      </> : <div className="panel empty">
+        <h3>{canStudy ? 'No lessons yet' : 'Lessons open after the three assessments'}</h3>
+        <p>Each lesson has a reading, two tests and a study activity, in English or Tamil.</p>
+        <button className="btn secondary-btn" disabled={!canStudy} onClick={() => navigate('/topic-select')}>Browse chapters</button>
+      </div>}
     </section>
   </div>;
 }

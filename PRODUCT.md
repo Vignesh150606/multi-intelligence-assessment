@@ -1,7 +1,18 @@
 # Multi Intelligence
 
-Class 6 students explore spatial, linguistic and musical tasks and review their scores. The study area includes English and Tamil science material and Test A. The demo supports a lesson preview. The local app uses student sign-in.
+MIA, a multi intelligence assessment for students. Spatial, linguistic and musical tasks lead the product; its lessons currently cover Tamil Nadu Class 6 science in English and Tamil. A student reads a textbook lesson, takes Test A, studies the topic again by watching, reading or listening, takes Test B and compares the two scores. Spatial, linguistic and musical assessments decide which study activity is suggested first.
+
+## Users
+
+Class 6 students, often on a phone, sometimes with a teacher nearby. The hosted site offers guest access and nickname accounts.
+
+## Principles
+
+- Show the next step on every screen.
+- Give reading and timed tests a quiet layout.
+- Describe scores as results on completed tasks, never as fixed ability.
+- Say plainly when a feature needs an API key or when a mark is an estimate.
 
 ## Platform
 
-Responsive web. Keep instructions and progress easy to scan on a phone. Use minimal illustration, give reading and timed activities a quiet layout, and present scores as observations about the tasks students completed.
+Responsive web.

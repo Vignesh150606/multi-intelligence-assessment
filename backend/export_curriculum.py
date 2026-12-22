@@ -1,7 +1,10 @@
-"""Prepare static lesson files and private, section-specific Test A papers."""
+"""Prepare static lesson files and private, section-specific Test A and Test B papers."""
 import json
 import re
 from topic_textbooks import TOPIC_TEXTBOOKS
+from topic_questions import TOPIC_QUESTION_BANKS
+from computer_practice import computer_practice
+from mi_lessons import textbook_lyrics, CURATED_ANIMATED_VIDEOS
 from pathlib import Path
 
 from download_books import source_url
@@ -69,18 +72,22 @@ def export():
                 notes = {k: item[k] for k in ("key", "title", "page_start", "page_end", "brief_points", "explanation_paragraphs")}
                 notes["source_note"] = f"Tamil Nadu Class 6 Science · Term {term} · Topic {key} · PDF pages {start}–{end} ({language})"
                 notes["source_url"] = f"{source}#page={start}"
-                paper = build_paper({**notes, "chapter_key": topic, "excerpt": " ".join(notes["explanation_paragraphs"])}, language)
+                tests = [build_paper({**notes, "chapter_key": topic}, language, form) for form in "AB"]
+                notes["passage"] = (item.get("excerpt") if language == "English" else None) or "\n\n".join(notes["explanation_paragraphs"])
+                notes["lyrics"] = textbook_lyrics({**notes, "chapter_key": topic}, language)["lyrics"]
                 identity = f"{language}/{topic}/{key}"
-                if not valid_paper(paper) or identity in papers:
+                if not all(map(valid_paper, tests)) or identity in papers:
                     raise ValueError(identity)
-                papers[identity] = {"title": item["title"], "questions": paper}
+                papers[identity] = {"title": item["title"], "A": tests[0], "B": tests[1]}
                 lessons[key] = notes
             if not lessons:
                 raise ValueError(f"Empty chapter {topic} in {language}")
             write(PUBLIC / f"{topic}-{language}.json", lessons)
+    write(PUBLIC / "practice.json", {**TOPIC_QUESTION_BANKS, "t2_ch7": {lang: computer_practice(lang) for lang in ("English", "Tamil")}})
+    write(PUBLIC / "videos.json", CURATED_ANIMATED_VIDEOS)
     write(PUBLIC / "index.json", catalog)
     write(ROOT / "cloudflare" / "science-papers.json", papers)
-    print(f"Prepared {len(papers)} lesson and Test A pairs.")
+    print(f"Prepared {len(papers)} lessons with Test A and Test B papers.")
 
 
 if __name__ == "__main__":

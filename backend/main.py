@@ -857,7 +857,8 @@ def evaluate_answer(req: EvaluateAnswerRequest):
         overlap_ratio = 0.5
     else:
         overlap = model_kw & student_kw
-        overlap_ratio = len(overlap) / len(model_kw)
+        # A clear answer rarely uses every reference word, so 60 percent earns full marks.
+        overlap_ratio = min(1, len(overlap) / len(model_kw) / 0.6)
 
     awarded = round(overlap_ratio * req.marks, 1)
     awarded = max(0.0, min(float(req.marks), awarded))

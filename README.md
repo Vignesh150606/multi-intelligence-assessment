@@ -1,10 +1,12 @@
-# Multi-Intelligence Assessment — Phase 1
+# Multi-Intelligence Assessment
 
-Local Phase 1 version of https://github.com/sushmidha8/MI.
+The Cloudflare site runs the full learning flow. The local app covers Phase 1, up to Test A.
+
+Based on https://github.com/sushmidha8/MI.
 
 This repository starts from [sushmidha8/MI_phase1](https://github.com/sushmidha8/MI_phase1).
 
-## Included workflow
+## Local app workflow
 
 1. Register a student account or sign in.
 2. Complete the timed, shuffled Spatial, Linguistic and Musical assessments.
@@ -14,8 +16,22 @@ This repository starts from [sushmidha8/MI_phase1](https://github.com/sushmidha8
 6. Complete Test A: **5 MCQs × 1 mark + 4 descriptive questions × 5 marks = 25 marks**.
 7. Submit answers and view the Phase 1 completion page.
 
-Phase 1 ends after Test A. Personalized lessons, generated songs, video searches,
-Test B and before/after comparison have been removed from this version.
+The local app ends after Test A.
+
+## Cloudflare workflow
+
+1. Continue as a guest or create a nickname account.
+2. Complete the three assessments (optional for guests).
+3. Read a lesson, then take Test A.
+4. Study it again: videos and main ideas, a written explanation, or a sing-along.
+5. Take Test B, which asks about the same nine facts with different questions.
+6. Compare both scores and review each answer. Past lessons stay in the history.
+
+Test A answers open only after Test B is submitted. Written answers are marked by matching key words
+from a reference answer (60 percent of them earns full marks), so the marks are estimates.
+With a `GEMINI_API_KEY` secret, students can choose AI-written questions and marking. With a
+`YOUTUBE_API_KEY` secret, live video search opens. Without them the site shows an "API key needed" notice
+and uses the standard papers and saved videos. The sing-along uses the browser's own voice over a simple melody.
 
 ## Run locally on Windows
 
@@ -66,9 +82,15 @@ marking uses keyword overlap and should be reviewed by a teacher if marks are us
 
 ## Cloudflare demo
 
-The hosted demo supports guest access, the three assessment screens, and all 20 Class 6 Science chapters and Test A in English and Tamil. Open **Study & test** on the dashboard to try the lesson immediately. It uses Workers Static Assets and D1, with no running Express or Python server. The hosted Test A grades answers in the Worker. The existing intelligence assessments use their original browser scoring and should be treated as a demonstration.
+The hosted demo supports guest access, student accounts, the three assessments, and all 20 Class 6 Science chapters in English and Tamil. It uses Workers Static Assets and D1, with no running Express or Python server. The Worker grades both tests. The existing intelligence assessments use their original browser scoring and should be treated as a demonstration.
 
-Install Node.js 22.18 or later, FFmpeg, the npm dependencies and the Python dependencies in `backend/requirements.txt`. Run `python backend/download_books.py` to download missing editions or place the six editions listed in [books](books/README.md) there and run `python backend/export_curriculum.py` after changing books or lesson generation. This creates static reading notes and a private Worker question bank. The PDFs and generated files are excluded from Git. Apply migration 0003 once to preserve previous Application Software sessions. Build with `npm run build:cloudflare` and verify the built lessons with `node scripts/check-lessons.mjs`. Some Tamil PDF fonts give unreadable text, so the site uses curated notes and chapter page ranges for those lessons. Written responses use approximate keyword scoring. Use `cf auth login` if needed, apply the SQL files in `cloudflare/migrations` to the D1 database in `cloudflare.config.ts`, and run `npm run deploy:cloudflare`.
+Install Node.js 22.18 or later, FFmpeg, the npm dependencies and the Python dependencies in `backend/requirements.txt`. Run `python backend/download_books.py` to download missing editions or place the six editions listed in [books](books/README.md) there and run `python backend/export_curriculum.py` after changing books or lesson generation. This creates static reading notes and a private Worker question bank. The PDFs and generated files are excluded from Git. Build with `npm run build:cloudflare` and verify the built lessons with `node scripts/check-lessons.mjs`. Some Tamil PDF fonts give unreadable text, so the site uses curated notes and chapter page ranges for those lessons. Written responses use approximate keyword scoring. Use `cf auth login` if needed (a new database also needs the SQL files in `cloudflare/migrations`), and run `npm run deploy:cloudflare`.
+
+### Live database
+
+The live D1 database already has every table from migrations 0002 to 0004, but only 0001 is recorded in
+`d1_migrations`. Do not run `cf d1 migrations apply` there until the other three names are recorded: 0003
+would fail on a duplicate column.
 
 ## Checks
 
@@ -77,6 +99,9 @@ npm.cmd run lint
 npm.cmd run build
 node --test src/utils/assessmentProtocol.test.js
 python -m unittest discover -s backend -p 'test_*.py'
+npm.cmd run build:cloudflare
+node scripts/check-lessons.mjs
+node scripts/check-spatial.mjs
 ```
 
 The Python tests require the six PDFs. `npm.cmd run preview` serves the built frontend;

@@ -6,7 +6,8 @@ from unittest.mock import patch, Mock
 from fastapi.testclient import TestClient
 import main
 from textbook_library import book_path, chapter_topics, lesson, page_range, LAYOUTS
-from exam_paper import build_paper, valid_paper, application_software_paper
+from exam_paper import build_paper, valid_paper
+from topic_facts import ENGLISH, TAMIL, chapter_facts
 
 
 class TextbookTests(unittest.TestCase):
@@ -32,7 +33,26 @@ class TextbookTests(unittest.TestCase):
                         self.assertTrue(selected["learning_sections"])
                         self.assertGreaterEqual(len(selected["explanation_paragraphs"]), 2)
                         self.assertLessEqual(len(selected["explanation_paragraphs"]), 3)
-                        self.assertTrue(valid_paper(build_paper({**selected, "chapter_key": f"t{term}_ch{chapter}"}, language)))
+                        source = {**selected, "key": topic["key"], "chapter_key": f"t{term}_ch{chapter}"}
+                        first, second = (build_paper(source, language, form) for form in "AB")
+                        self.assertTrue(valid_paper(first) and valid_paper(second))
+                        for paper in (first, second):
+                            choices = " ".join(" ".join([q["text"], *q["options"]]) for q in paper[:5]).casefold()
+                            for q in paper[5:]:
+                                self.assertNotIn(q["correctAnswer"].split(": ", 1)[1].casefold(), choices)
+                        # Same ideas, but no question is repeated.
+                        self.assertFalse({q["text"] for q in first} & {q["text"] for q in second})
+                        self.assertEqual([q["correctAnswer"] for q in first[5:]], [q["correctAnswer"] for q in second[5:]])
+
+    def test_facts_do_not_give_their_answer_away(self):
+        for facts in (ENGLISH, TAMIL):
+            for chapter in facts:
+                rows = chapter_facts(chapter, "English" if facts is ENGLISH else "Tamil")
+                self.assertEqual(len({term for _, term, _ in rows}), len(rows), chapter)
+                self.assertGreaterEqual(len(rows), 9, chapter)
+                for _, term, text in rows:
+                    with self.subTest(chapter=chapter, term=term):
+                        self.assertNotIn(term.lower(), text.lower())
 
     def test_measurement_sections_are_separate_in_both_languages(self):
         for language in ("English", "Tamil"):
@@ -93,9 +113,11 @@ class TextbookTests(unittest.TestCase):
         self.assertEqual(sum(q["type"] == "descriptive" for q in data["questions"]), 4)
         self.assertEqual(data["total_marks"], 25)
         self.assertEqual(data["total_marks"], sum(q["marks"] for q in data["questions"]))
-        self.assertNotIn("length", str(data["questions"]).lower())
+        written = [q["text"] for q in data["questions"] if q["type"] == "descriptive"]
+        self.assertTrue(any("“Mass”" in text for text in written))
+        self.assertNotIn("length", str(written).lower())
         tamil = lesson("Tamil", 1, 1, "1.2")
-        self.assertTrue(main.topic_practice_questions(tamil, "Tamil"))
+        self.assertTrue(main.topic_practice_questions({**tamil, "chapter_key": "t1_ch1"}, "Tamil"))
 
     def test_application_notes_keep_all_details_briefly(self):
         selected = lesson("English", 3, 6, "6.3.2")
@@ -117,7 +139,7 @@ class TextbookTests(unittest.TestCase):
         self.assertIn("Parallax Error", [s["title"] for s in lesson("English", 1, 1, "1.1")["learning_sections"]])
 
     def test_ai_wrong_mix_falls_back_to_exact_paper(self):
-        invalid = application_software_paper("English")
+        invalid = build_paper({"chapter_key": "t3_ch6", "key": "6.3.2"}, "English")
         invalid[-1]["type"] = "short"
         model = Mock()
         model.generate_content.return_value.text = json.dumps({"questions": invalid})
@@ -128,7 +150,7 @@ class TextbookTests(unittest.TestCase):
         self.assertEqual(response.json()["total_marks"], 25)
 
     def test_ai_marks_and_order_are_normalised(self):
-        paper = list(reversed(application_software_paper("Tamil")))
+        paper = list(reversed(build_paper({"chapter_key": "t3_ch6", "key": "6.3.2"}, "Tamil")))
         for q in paper:
             q["marks"] = 99
         model = Mock()

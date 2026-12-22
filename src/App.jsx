@@ -10,9 +10,9 @@ import TopicSelect from './components/TopicSelect';
 import TextbookLearn from './components/TextbookLearn';
 import Examination from './components/Examination';
 import ExamResults from './components/ExamResults';
-import { SiteHeader, SiteFooter } from './components/SiteChrome';
+import { Frame } from './components/SiteChrome';
 import { cloudflareDemo } from './utils/api';
-import './index.css';
+import { Study, Comparison, History, Practice } from './components/Learning';
 
 export default function App() {
   const [user, setUser] = useState(() => {
@@ -39,8 +39,7 @@ export default function App() {
 
   return (
     <Router>
-      <SiteHeader user={user} onLogout={logout} />
-      <main>
+      <Frame user={user} onLogout={logout}>
         <Routes>
           <Route path="/" element={user ? <Navigate to="/dashboard" replace /> : <DemoStart onLogin={login} />} />
           <Route path="/dashboard" element={guard(<Dashboard user={user} />)} />
@@ -52,10 +51,17 @@ export default function App() {
           <Route path="/textbook-learn" element={guard(<TextbookLearn />)} />
           <Route path="/exam/baseline" element={guard(<Examination />)} />
           <Route path="/exam-results/baseline" element={guard(<ExamResults />)} />
+          {cloudflareDemo && <>
+            <Route path="/learning" element={guard(<Study />)}/>
+            <Route path="/history" element={guard(<History />)}/>
+            <Route path="/practice" element={guard(<Practice />)}/>
+            <Route path="/exam/final" element={guard(<Examination key="final" phase="final" />)}/>
+            <Route path="/exam-results/final" element={guard(<ExamResults phase="final" />)}/>
+            <Route path="/compare" element={guard(<Comparison />)}/>
+          </>}
           <Route path="*" element={<Navigate to={user ? '/dashboard' : '/'} replace />} />
         </Routes>
-      </main>
-      <SiteFooter />
+      </Frame>
     </Router>
   );
 }
