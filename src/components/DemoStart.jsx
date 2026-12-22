@@ -32,7 +32,7 @@ export default function DemoStart({ onLogin }) {
       <div className="wrap spread">
         <div>
           <h1>How do you<br/><span>learn best?<svg viewBox="0 0 400 22" aria-hidden="true"><path d="M4 18Q165 -6 395 12Q180 7 5 22Z" fill="#ffb831"/></svg></span></h1>
-          <p>Explore shapes, words and music in three activities. Use your scores to try new ways of studying Class&nbsp;6 science.</p>
+          <p>Try puzzles, word games and music challenges. Use your results to find new ways to study Class&nbsp;6 science.</p>
           <form id="launch" onSubmit={start}>
             <button className="btn" disabled={starting}>{starting ? 'Opening demo…' : cloudflareDemo ? 'Start demo' : 'Get started'} <ArrowRight size={20}/></button>
             <a href="#guide"><CircleHelp size={21}/> How it works</a>
@@ -51,7 +51,7 @@ export default function DemoStart({ onLogin }) {
       {[
         ['Choose an assessment', 'Start with any activity. Read the instructions first. The timer starts only when you begin the assessment.'],
         ['Review your scores', 'Open My progress to compare your completed activities and try a study suggestion for each one.'],
-        ['Study a science lesson', 'Read in English or Tamil, review the key points, then take Test A to check what you remember.' + (cloudflareDemo ? ' In the demo you can preview Application Software right away.' : ' Complete all three assessments to unlock the textbook.')]
+        ['Study a science lesson', 'Read in English or Tamil, review the key points, then take Test A to check what you remember.' + (cloudflareDemo ? ' Choose any chapter from all three terms.' : ' Complete all three assessments to unlock the textbook.')]
       ].map(([title, body], i) => <details key={title} open={i===0}><summary>{i+1}. {title}<ChevronDown size={19}/></summary><p>{body}</p></details>)}
     </section>
     {!cloudflareDemo && <dialog ref={dialog} aria-labelledby="auth-heading">

@@ -71,8 +71,8 @@ export default function TopicSelect({ user }) {
     if (!selectedTopic) return;
     topicSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     const controller = new AbortController();
-    const choices = cloudflareDemo ? loadDemoCurriculum(controller.signal).then(data => ({
-      topics: [{ key: '6.3.2', title: data.lessons[language].title }]
+    const choices = cloudflareDemo ? loadDemoCurriculum(controller.signal, `${selectedTopic.key}-${language}`).then(data => ({
+      topics: Object.values(data)
     })) : fetch(`${textbookApi}/api/chapters/${selectedTopic.key}/topics?language=${language}`, { signal: controller.signal })
       .then(async res => {
         const data = await res.json();
@@ -135,6 +135,7 @@ export default function TopicSelect({ user }) {
       const session = await res.json();
       // Clear stale exam results from any previous session so they cannot bleed into this new one
       sessionStorage.removeItem('examResult_baseline');
+      sessionStorage.removeItem('baselineDraft');
       sessionStorage.removeItem('textbookReadSessionId');
       // Store session ID in sessionStorage so it survives page navigation
       sessionStorage.setItem('currentSessionId', String(session.id));

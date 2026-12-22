@@ -1,0 +1,1 @@
+ALTER TABLE lessons ADD COLUMN section TEXT NOT NULL DEFAULT 't3_ch6/6.3.2';

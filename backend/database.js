@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import sqlite3 from 'sqlite3';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
@@ -16,6 +17,7 @@ const db = new sqlite.Database(dbPath, (err) => {
 
         // Finish table creation before inspecting the schema for upgrades.
         db.serialize(() => {
+            db.run(readFileSync(new URL('../cloudflare/migrations/0002_spatial_sets.sql', import.meta.url), 'utf8'));
             db.run(`CREATE TABLE IF NOT EXISTS users (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 username TEXT UNIQUE NOT NULL,

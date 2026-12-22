@@ -9,5 +9,6 @@ This directory contains the Tamil Nadu State Board Class 6 Science curriculum te
 - `Class_6_Science_Tamil_Science_-_Term_2_-_2024_Edition-www.tntextbooks.in.pdf`
 - `Class_6_Science_Tamil_Science_-_Term_3_-_2024_Edition-www.tntextbooks.in.pdf`
 
-Textbooks can be downloaded directly from the official Tamil Nadu textbook portal:
+Run `python backend/download_books.py` from the repository root to fetch missing editions from this textbook mirror. Existing files are preserved.
+
 https://www.tntextbooks.in/

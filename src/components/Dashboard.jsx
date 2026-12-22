@@ -40,7 +40,7 @@ export default function Dashboard({ user }) {
   return <div className="wrap hub" id="page-dashboard">
     <section className="overview">
       <div>
-        <h1>Welcome, {user.username}</h1>
+        <h1>{cloudflareDemo ? 'Your study space' : `Welcome, ${user.username}`}</h1>
         <p>{completedCount === 3 ? 'You’ve completed all three assessments. Review your results or start a lesson.' : 'Choose an assessment to see its instructions before you start.'}</p>
       </div>
       <button className="progress-link" onClick={() => navigate('/results')}>
@@ -54,7 +54,7 @@ export default function Dashboard({ user }) {
     <section className="study-link">
       <BookOpen size={32}/>
       <div><h3>Class 6 science</h3>
-        <p>{cloudflareDemo ? 'Preview Application Software in English or Tamil.' : completedCount === 3 ? 'Choose a chapter to study before Test A.' : 'Complete all three assessments to unlock the textbook and Test A.'}</p>
+        <p>{cloudflareDemo ? 'Explore all three terms in English or Tamil.' : completedCount === 3 ? 'Choose a chapter to study before Test A.' : 'Complete all three assessments to unlock the textbook and Test A.'}</p>
       </div>
       {(cloudflareDemo || completedCount === 3) && <button className="btn" onClick={() => navigate('/topic-select')}>Study & test <ArrowRight size={17}/></button>}
     </section>

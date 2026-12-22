@@ -44,13 +44,13 @@ Musical assessment audio is in `public/musical/`; it does not need generated-son
 
 ## Scoring and saved data
 
-The spatial assessment covers cube folding, mental rotation, hidden cubes, matching views and maze navigation. Each clip has three questions worth 1, 2 and 3 points (30 total). The [original question bank](reference/spatial-original.md) and original video1–5 files are retained for reference. Original clips are excluded from Cloudflare uploads.
+Spatial offers three independent sets of five videos and 15 questions. The original [science set](reference/spatial-original.md) has 65 minutes to allow for 49 minutes of footage. The 3D models and picture puzzles have 45 minutes each. Every set has 30 available points. The profile averages the latest percentage for each completed set. Earlier scores with saved answer IDs count towards their original set until it is retaken. Apply the additive 0002_spatial_sets.sql migration before deploying the updated Worker.
 
-The five new MP4 files are checked in. To regenerate them, install Chrome and FFmpeg with libx264, then run `npm run render:spatial` from the project root. The renderer uses Three.js for 3D transforms and Playwright for canvas capture. The cube uses the Segoe UI Symbol font on Windows.
+The ten generated MP4 files are checked in. To regenerate them, install Chrome and FFmpeg with libx264, then run `npm run render:spatial` from the project root. The renderer uses Three.js for 3D transforms and Playwright for canvas capture. The cube uses the Segoe UI Symbol font on Windows.
 Each Musical question retains its original weight of 1 (20 questions).
 Each percentage is `round(earned weighted marks / maximum weighted marks × 100)`.
 Spatial contains 5 video blocks and 15 questions; Linguistic contains 25 questions.
-The original timer limits are 45 minutes for Spatial and 30 minutes each for Linguistic,
+The timer limits are listed per spatial set and are 30 minutes each for Linguistic,
 Musical and Test A. Existing assessment departure/clipboard rules are retained.
 
 The original demo account form stores accounts in this browser's local storage.
@@ -66,9 +66,9 @@ marking uses keyword overlap and should be reviewed by a teacher if marks are us
 
 ## Cloudflare demo
 
-The hosted demo supports guest access, the three assessment screens, and the Application Software study notes and Test A in English and Tamil. Open **Preview the lesson and Test A** on the dashboard to try the lesson immediately. It uses Workers Static Assets and D1, with no running Express or Python server. The hosted Test A grades answers in the Worker. The existing intelligence assessments use their original browser scoring and should be treated as a demonstration.
+The hosted demo supports guest access, the three assessment screens, and all 20 Class 6 Science chapters and Test A in English and Tamil. Open **Study & test** on the dashboard to try the lesson immediately. It uses Workers Static Assets and D1, with no running Express or Python server. The hosted Test A grades answers in the Worker. The existing intelligence assessments use their original browser scoring and should be treated as a demonstration.
 
-Install Node.js 22.18 or later and the npm dependencies. Build with `npm run build:cloudflare`. Use `cf auth login` if needed, apply the SQL files in `cloudflare/migrations` to the D1 database in `cloudflare.config.ts`, and run `npm run deploy:cloudflare`.
+Install Node.js 22.18 or later, FFmpeg, the npm dependencies and the Python dependencies in `backend/requirements.txt`. Run `python backend/download_books.py` to download missing editions or place the six editions listed in [books](books/README.md) there and run `python backend/export_curriculum.py` after changing books or lesson generation. This creates static reading notes and a private Worker question bank. The PDFs and generated files are excluded from Git. Apply migration 0003 once to preserve previous Application Software sessions. Build with `npm run build:cloudflare` and verify the built lessons with `node scripts/check-lessons.mjs`. Some Tamil PDF fonts give unreadable text, so the site uses curated notes and chapter page ranges for those lessons. Written responses use approximate keyword scoring. Use `cf auth login` if needed, apply the SQL files in `cloudflare/migrations` to the D1 database in `cloudflare.config.ts`, and run `npm run deploy:cloudflare`.
 
 ## Checks
 

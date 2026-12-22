@@ -1,6 +1,6 @@
 # Original spatial assessment
 
-Archived from commit 8d7e9f3 before replacing the five video activities. The original videos remain in public/video1.mp4 through public/video5.mp4. Each answer is the zero-based index in the original options array. These historical keys are preserved as provided and have not been fact-checked. The deployed app uses src/components/spatialData.js.
+Archived from commit 8d7e9f3 before replacing the five video activities. The original videos remain in public/video1.mp4 through public/video5.mp4. Each answer is the zero-based index in the original options array. These historical keys are preserved as provided and have not been fact-checked. The live science set uses src/components/scienceData.js.
 
 ```js
 const spatialData = [

@@ -24,21 +24,20 @@ button, input { caret-color:var(--primary-color) }
 .site-nav, .hub, .scores { font-variant-numeric:tabular-nums }
 
 /* Welcome */
-.welcome { background:#eff4ff; overflow:hidden; position:relative }
+.welcome { background:#edf3ff; overflow:hidden; position:relative }
 
-.spread { display:grid; grid-template-columns:1fr 1fr; align-items:center; padding-block:clamp(3.2rem,5vw,4.75rem); position:relative }
-.welcome h1 { font-size:clamp(3.45rem,6.15vw,5.45rem); font-weight:720; letter-spacing:-.04em; line-height:1.02; margin:0 }
-.welcome h1 span { position:relative; color:var(--primary-color) }
+.spread { display:grid; grid-template-columns:46% 54%; align-items:center; padding-block:clamp(2.4rem,3.6vw,3.9rem); position:relative }
+.welcome h1 { font-size:clamp(3.45rem,6.15vw,5.45rem); font-weight:700; letter-spacing:-.04em; line-height:1.02; margin:0 }
+.welcome h1 span { position:relative; color:inherit }
 .welcome h1 svg { position:absolute; width:94%; bottom:-.13em; left:0 }
 .welcome p { max-width:440px; margin:2rem 0 1.8rem; font-size:1.13rem; color:#465676; text-wrap:pretty }
 #launch .btn { padding:.95rem 1.55rem; font-size:1.04rem; gap:1rem }
 #launch a { gap:.55rem }
-.book-stack { perspective:900px; width:96%; justify-self:end }
-.book-stack svg { width:100%; display:block; overflow:visible }
-@media (prefers-reduced-motion:no-preference) {
-  .book-stack svg { transform:rotateY(var(--turn,0deg)) rotateX(var(--lift,0deg)); transition:transform .45s ease-out }
-}
-#activities, #guide { padding-block:3.1rem; scroll-margin-top:1rem }
+.book-stack { width:109%; justify-self:center; position:relative; aspect-ratio:1.315; isolation:isolate }
+.book-stack::before { content:""; position:absolute; z-index:-1; inset:85% 14% 2%; background:radial-gradient(ellipse,#173a963b,transparent 68%); transform:rotate(4deg) }
+.book-stack img, .book-stack canvas { width:100%; height:100%; display:block; position:absolute; inset:0; object-fit:contain }
+.book-stack:has(canvas) img { visibility:hidden }
+#activities, #guide { padding-block:2.55rem; scroll-margin-top:1rem }
 .wrap h2 { font-size:clamp(1.7rem,2.5vw,2.1rem); margin-bottom:1.55rem }
 #guide { display:grid; grid-template-columns:1fr 2fr; border-top:1px solid var(--card-border) }
 #guide details { grid-column:2; border-bottom:1px solid var(--card-border) }
@@ -49,15 +48,17 @@ button, input { caret-color:var(--primary-color) }
 
 /* Assessment selection */
 .Spatial { --tint:#edf2ff; --ink:#3157ce }
-.Linguistic { --tint:#fff3de; --ink:#ab5509 }
-.Musical { --tint:#e2f7f1; --ink:#087562 }
-.choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.4rem; align-items:start }
-.choices button { display:grid; grid-template-columns:1fr auto; text-align:left; background:var(--tint); border:1px solid transparent; padding:1.55rem 1.7rem; border-radius:20px; cursor:pointer; transition:transform .2s,border-color .2s }
+.Linguistic { --tint:#ffede7; --ink:#a33b21 }
+.Musical { --tint:#fff4d8; --ink:#855005 }
+.choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.4rem; align-items:stretch }
+.choices button { display:grid; grid-template-columns:1fr auto; align-content:start; text-align:left; background:var(--tint); border:1px solid transparent; padding:1.55rem 1.7rem; border-radius:20px; cursor:pointer; transition:transform .2s,border-color .2s }
 .choices button:hover, .choices button[aria-expanded=true] { border-color:var(--ink); transform:translateY(-3px) }
-.subject-icon { display:grid; place-items:center; background:white; color:var(--ink); width:49px; height:49px; border-radius:15px }
-.action { color:var(--ink); margin-top:.4rem; transition:transform .2s }
-.choices strong { font:650 1.55rem var(--font-display); letter-spacing:-.025em; color:var(--text-heading); margin:1.15rem 0 .25rem }
-.choices small, .choices strong, .choices span:last-of-type { grid-column:1/-1 }
+.subject-icon, .intro-art { width:94px; height:94px; object-fit:contain; margin:-.55rem 0 -.4rem -.6rem; transition:transform .3s ease-out }
+.choices button:hover img { transform:rotate(-7deg) scale(1.08) }
+.intro-art { display:block; margin-bottom:.75rem }
+.action { color:var(--ink); padding:6px; width:34px; height:34px; border-radius:50%; background:#ffffffa8; transition:transform .2s }
+.choices strong { font:650 1.55rem var(--font-display); letter-spacing:-.025em; color:var(--text-heading); margin:.95rem 0 .25rem }
+.choices small, .choices strong, .choices .activity-copy { grid-column:1/-1 }
 .choices small { margin-top:1rem; font-weight:650; color:var(--ink) }
 .hub { padding-block:3rem 5rem }
 .hub h1 { overflow-wrap:anywhere; margin-bottom:.6rem }
@@ -128,15 +129,15 @@ progress::-moz-progress-bar { background:var(--ink,var(--primary-color)) }
   #launch { justify-content:center }
   #launch .btn, #launch a { font-size:.92rem }
   #launch .btn { padding:.75rem 1rem; gap:.45rem }
-  .book-stack { justify-self:center; width:min(78%,310px); margin-top:1rem }
+  .book-stack { justify-self:center; width:min(103%,400px); margin-top:1rem }
 
   #activities, #guide, .hub { padding-block:2rem }
   #guide details { grid-column:1 }
-  .choices button { grid-template-columns:auto 1fr auto; gap:0 .8rem; padding:1.1rem }
-  .choices .subject-icon { grid-row:1/3; align-self:center }
-  .choices strong, .choices span:last-of-type, .choices small { grid-column:2; margin:0 }
+  .choices button { align-content:center; grid-template-columns:auto 1fr auto; gap:0 .8rem; padding:1.1rem }
+  .choices .subject-icon { grid-row:1/3; align-self:center; width:68px; height:68px; margin:0 0 0 -.45rem }
+  .choices strong, .choices .activity-copy, .choices small { grid-column:2; margin:0 }
   .choices strong { font-size:1.25rem }
-  .choices span:last-of-type { font-size:.9rem }
+  .choices .activity-copy { font-size:.9rem }
   .choices .action { grid-area:1/3/3/4; align-self:center; margin:0 }
   .overview, .study-link { flex-direction:column; align-items:stretch; padding:1.45rem; gap:1.1rem }
   .study-link { padding-inline:0 }
@@ -161,4 +162,44 @@ progress::-moz-progress-bar { background:var(--ink,var(--primary-color)) }
 .topic-page button { overflow-wrap:anywhere }
 @media(max-width:380px) {
   .guest-nav .btn { font-size:.78rem; padding:.4rem .6rem }
+}
+.set-picker { align-items:stretch; max-width:970px }
+.set-picker h1 { margin-bottom:.65rem }
+.set-picker p { max-width:66ch }
+.set-list { display:grid; gap:1rem; margin:1.8rem 0 }
+.set-list button { display:grid; grid-template-columns:150px 1fr auto; align-items:center; gap:1.5rem; text-align:left; padding:1rem 1.35rem; background:white; border:1px solid var(--card-border); border-radius:18px; cursor:pointer }
+.set-list button:hover { border-color:var(--primary-color) }
+.set-list img { width:100%; border-radius:12px }
+.set-list strong { display:block; color:var(--text-heading); font:650 1.45rem var(--font-display); margin-bottom:.25rem }
+.set-list b { color:var(--primary-color); font-size:.93rem }
+.set-summary { margin-bottom:2rem; max-width:560px }
+.set-summary h2 { margin-bottom:.5rem }
+.set-summary p { display:flex; justify-content:space-between; padding:.5rem 0 }
+.set-summary button { margin-top:.8rem }
+.spatial-paper .options-container.diagrams { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.diagrams .option-label { justify-content:center; padding:.5rem; min-width:0 }
+.picture-choice { width:100%; max-width:175px; min-width:0 }
+@media(max-width:680px) {
+  .set-list button { grid-template-columns:80px 1fr; gap:.6rem 1rem; padding:1rem }
+  .set-list strong {font-size:1.16rem}
+  .set-list b { grid-column:2 }
+  .set-list span { font-size:.9rem }
+  .diagrams .option-label { flex-direction:column-reverse; gap:.35rem; padding:.25rem }
+  .diagrams .custom-radio { margin:0 }
+  .spatial-paper .question-card:has(.diagrams) { padding:.9rem }
+}
+.choices button { color:var(--text-heading) }
+.choices button[aria-expanded=true] { transform:none }
+.set-list small { color:var(--text-muted); font-size:.9rem; font-weight:550 }
+.set-list button { transition:border-color .2s,background .2s }
+.set-list button:hover { background:#f9fbff }
+.spatial-paper h2 { font-size:clamp(1.6rem,3vw,2.2rem) }
+.spatial-paper .video-container + .video-container { margin-top:3.5rem }
+.spatial-paper .question-text { font-weight:620; font-size:1.15rem; line-height:1.5 }
+.spatial-paper .weight-badge { padding:0; background:none; border:0; font-size:.8rem }
+.spatial-paper .option-label { transition:background .15s,border-color .15s }
+@media(max-width:760px) {
+  .intro-art { width:78px; height:78px }
+  .choices small { margin-top:.4rem }
+  .book-stack { margin-top:1.5rem }
 }

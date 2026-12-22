@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import { spatialSets } from './spatialSets';
 import { activities } from './studyIdeas';
 import { assessmentApi } from '../utils/api';
 // src/components/Results.jsx
@@ -6,6 +7,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 export default function Results({ user }) {
+  const [setScores, setSetScores] = useState(null);
   const [selected, setSelected] = useState(null);
   const navigate = useNavigate();
   const [data, setData] = useState({ Spatial: 0, Linguistic: 0, Musical: 0 });
@@ -26,6 +28,7 @@ export default function Results({ user }) {
             if (scores[r.type] !== undefined) scores[r.type] = r.score;
           });
         }
+        setSetScores(rows.find(r => r.type === 'Spatial')?.sets);
         setData(scores);
         setCompleted(Array.isArray(rows) ? rows.filter(r => r.is_completed).map(r => r.type) : []);
       })
@@ -62,11 +65,17 @@ export default function Results({ user }) {
         })}
       </section>
       <section aria-live="polite" className={current.name}>
-        <current.Icon size={38}/>
+        <img className="intro-art" src={`/${current.name.toLowerCase()}.webp`} width="100" height="100" alt="" />
         <h2>{current.tip}</h2><p>{current.practice}</p>
         <small>Select another assessment to try a different study idea.</small>
       </section>
     </div>
+    {setScores && <section className="set-summary">
+      <h2>Spatial sets</h2>
+      <p>Your score is the average of the completed sets.</p>
+      {spatialSets.map(s => <p key={s.id}>{s.title}<b>{setScores[s.id] == null ? 'Not taken' : setScores[s.id] + '%'}</b></p>)}
+      <button className="btn secondary-btn" onClick={() => navigate('/spatial')}>Choose a spatial set</button>
+    </section>}
     <button className="btn" onClick={next}>{ready ? 'Choose a topic' : 'Continue assessments'} <ArrowRight size={18}/></button>
   </div>;
 }

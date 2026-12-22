@@ -8,17 +8,17 @@ export default function Activities({ scores }) {
   const navigate = useNavigate();
   return <div className="choices">
     {activities.map(activity => {
-      const {name, Icon, description, minutes, detail} = activity;
+      const {name, description, minutes, detail} = activity;
       const done = scores?.[name] != null;
       const expanded = shown === name;
       const Action = scores ? done ? CheckCircle : ArrowUpRight : ChevronDown;
       return <button className={name} key={name} aria-expanded={scores ? undefined : expanded}
-        onClick={() => scores ? navigate(done ? '/results' : '/' + name.toLowerCase()) : setShown(expanded ? null : name)}>
-        <span className="subject-icon"><Icon size={27}/></span>
+        onClick={() => scores ? navigate(done && name !== 'Spatial' ? '/results' : '/' + name.toLowerCase()) : setShown(expanded ? null : name)}>
+        <img className="subject-icon" src={`/${name.toLowerCase()}.webp`} width="100" height="100" alt="" />
         <Action className="action" size={21}/>
         <strong>{name}</strong>
-        <span>{description}</span>
-        {(scores || expanded) && <small>{done ? 'Completed · ' + scores[name] + '% · View progress' : detail + ' · ' + minutes + ' min'}</small>}
+        <span className="activity-copy">{description}</span>
+        {(scores || expanded) && <small>{done ? 'Completed · ' + scores[name] + (name === 'Spatial' ? '% · Choose set' : '% · View progress') : detail + ' · ' + minutes + ' min'}</small>}
       </button>;
     })}
   </div>;

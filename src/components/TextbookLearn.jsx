@@ -27,9 +27,9 @@ export default function TextbookLearn() {
     const fetchContent = async () => {
       try {
         if (cloudflareDemo) {
-          const curriculum = await loadDemoCurriculum();
-          const lesson = curriculum.lessons[language];
-          if (!lesson || topicKey !== 't3_ch6' || subtopicKey !== '6.3.2') throw new Error('This lesson is unavailable.');
+          const chapter = await loadDemoCurriculum(undefined, `${topicKey}-${language}`);
+          const lesson = chapter[subtopicKey];
+          if (!lesson) throw new Error('This lesson is unavailable.');
           setContent(lesson);
           return;
         }
@@ -159,7 +159,9 @@ export default function TextbookLearn() {
         )}
 
 
-        {/* Confirmation Checkbox */}
+        <p id="test-instructions" style={{ marginBottom: 12 }}>
+          Tick the box to see the Test A instructions. The 30-minute timer starts on the next screen when you select <strong>Start Test A</strong>.
+        </p>
         <label style={{
           display: 'flex', alignItems: 'center', gap: '10px',
           cursor: 'pointer', userSelect: 'none',
@@ -183,6 +185,7 @@ export default function TextbookLearn() {
           className="btn"
           onClick={handleStartTest}
           disabled={!readConfirmed}
+          aria-describedby="test-instructions"
           style={{
             width: '100%',
             padding: '1rem',
@@ -203,7 +206,7 @@ export default function TextbookLearn() {
             gap: 8
           }}
         >
-          Start Baseline Test (Test A)  <ArrowRight size={18} />
+          Continue to Test A  <ArrowRight size={18} />
         </button>
       </div>
 

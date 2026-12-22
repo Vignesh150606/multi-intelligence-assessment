@@ -1,3 +1,4 @@
+import { gradeSet, readSets, saveSet, withSpatialScores } from './spatialScores.js';
 import express from 'express';
 import cors from 'cors';
 import bcrypt from 'bcryptjs';
@@ -57,11 +58,28 @@ app.post('/api/auth/login', async (req, res) => {
 });
 
 // ── Assessment Routes (existing, preserved) ───────────────────────────────────
-app.get('/api/assessments/:userId', (req, res) => {
-    db.all(`SELECT * FROM assessments WHERE user_id = ?`, [req.params.userId], (err, rows) => {
-        if (err) return res.status(500).json({ error: err.message });
-        res.json(rows);
-    });
+app.get('/api/assessments/:userId', async (req, res) => {
+    try {
+        const student = req.params.userId;
+        const rows = await dbAll(`SELECT a.*,
+            (SELECT question_id FROM answers WHERE assessment_id = a.id LIMIT 1) AS prior_question
+            FROM assessments a WHERE user_id = ?`, [student]);
+        const sets = await dbAll(readSets, [student]);
+        res.json(withSpatialScores(rows, sets));
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/api/spatial', async (req, res) => {
+    const score = gradeSet(req.body);
+    if (score === null || !req.body.userId) return res.status(400).json({ error: 'Invalid spatial set' });
+    try {
+        await dbRun(saveSet, [String(req.body.userId), req.body.setId, score, JSON.stringify(req.body.answers)]);
+        res.json({ score });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
 });
 
 app.post('/api/assessments', (req, res) => {

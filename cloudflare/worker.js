@@ -1,5 +1,5 @@
-import papers from './papers.json';
-import curriculum from '../public/curriculum/application-software.json';
+import { gradeSet, readSets, saveSet, withSpatialScores } from '../backend/spatialScores.js';
+import papers from './science-papers.json';
 
 const cookieName = '__Host-mi-demo';
 const assessmentTypes = ['Spatial', 'Linguistic', 'Musical'];
@@ -73,8 +73,18 @@ async function handleApi(request, db, url) {
   if (!guest) return json({ error: 'Open a demo session first.' }, 401);
 
   if (pathname === '/api/assessments/demo' && method === 'GET') {
-    const { results } = await db.prepare('SELECT type, score, 1 AS is_completed FROM assessments WHERE guest = ? ORDER BY id').bind(guest).all();
-    return json(results);
+    const { results } = await db.prepare(`SELECT type, score, 1 AS is_completed,
+      (SELECT question_id FROM assessment_answers WHERE assessment_id = a.id LIMIT 1) AS prior_question
+      FROM assessments a WHERE guest = ? ORDER BY id`).bind(guest).all();
+    const sets = await db.prepare(readSets).bind(guest).all();
+    return json(withSpatialScores(results, sets.results));
+  }
+  if (pathname === '/api/spatial' && method === 'POST') {
+    const body = await readBody(request);
+    const score = gradeSet(body);
+    if (score === null) return json({ error: 'Invalid spatial set' }, 400);
+    await db.prepare(saveSet).bind(guest, body.setId, score, JSON.stringify(body.answers)).run();
+    return json({ score });
   }
   if (pathname === '/api/assessments' && method === 'POST') {
     const { type, score } = await readBody(request) ?? {};
@@ -105,23 +115,41 @@ async function handleApi(request, db, url) {
 
   if (pathname === '/api/sessions' && method === 'POST') {
     const { language, topicKey, subtopicKey } = await readBody(request) ?? {};
-    if (!Object.hasOwn(papers, language) || topicKey !== 't3_ch6' || subtopicKey !== '6.3.2') {
+    if (![language, topicKey, subtopicKey].every(key => typeof key === 'string' && !key.includes('/')) ||
+        !Object.hasOwn(papers, `${language}/${topicKey}/${subtopicKey}`)) {
       return json({ error: 'Choose an available demo lesson.' }, 400);
     }
-    const session = await db.prepare('INSERT INTO lessons (guest, language) VALUES (?, ?) RETURNING id').bind(guest, language).first();
+    const session = await db.prepare('INSERT INTO lessons (guest, language, section) VALUES (?, ?, ?) RETURNING id')
+      .bind(guest, language, `${topicKey}/${subtopicKey}`).first();
     return json(session, 201);
   }
 
   const sessionRoute = pathname.match(/^\/api\/sessions\/(?:by-id\/(\d+)|(\d+)\/(questions|attempts))$/);
   if (!sessionRoute) return json({ error: 'Endpoint unavailable.' }, 404);
   const [, detailsId, actionId, action] = sessionRoute;
-  const lesson = await db.prepare('SELECT id, language FROM lessons WHERE id = ? AND guest = ?')
+  const lesson = await db.prepare('SELECT id, language, section FROM lessons WHERE id = ? AND guest = ?')
     .bind(detailsId ?? actionId, guest).first();
   if (!lesson) return json({ error: 'Learning session unavailable.' }, 404);
-  const paper = papers[lesson.language];
+  const selected = papers[`${lesson.language}/${lesson.section}`];
+  if (!selected) return json({ error: 'Please choose a section again.' }, 404);
+  const paper = selected.questions;
+
+  async function savedResult() {
+    const row = await db.prepare('SELECT id, answers, marks_obtained FROM exam_attempts WHERE lesson_id = ?')
+      .bind(lesson.id).first();
+    if (!row) return null;
+    const responses = JSON.parse(row.answers);
+    const review = paper.map((question, i) => ({
+      text: question.text, type: question.type, marks: question.marks,
+      answer: question.options ? question.options[responses[i]] ?? '' : responses[i],
+      earned: grade(question, responses[i]),
+    }));
+    return { attemptId: row.id, marksObtained: row.marks_obtained, totalMarks: 25, review };
+  }
 
   if (detailsId && method === 'GET') {
-    return json({ ...lesson, topic: curriculum.lessons[lesson.language].title, topic_key: 't3_ch6', subtopic_key: '6.3.2' });
+    const [topic_key, subtopic_key] = lesson.section.split('/');
+    return json({ id: lesson.id, language: lesson.language, topic: selected.title, topic_key, subtopic_key, result: await savedResult() });
   }
   if (action === 'questions' && method === 'GET') {
     return json(paper.map(({ type, text, options, marks }, index) => ({ id: index + 1, type, text, options, marks })));
@@ -129,15 +157,15 @@ async function handleApi(request, db, url) {
   if (action === 'attempts' && method === 'POST') {
     const { answers } = await readBody(request) ?? {};
     if (!answers || typeof answers !== 'object' || Array.isArray(answers) || Object.keys(answers).some(key =>
-      !/^[0-8]$/.test(key) || typeof answers[key] !== 'string' || answers[key].length > 4000)) {
+      !/^[0-8]$/.test(key) || typeof answers[key] !== 'string' || answers[key].length > 4000 ||
+      (paper[key].type === 'mcq' && !/^[0-3]?$/.test(answers[key])))) {
       return json({ error: 'Invalid Test A submission.' }, 400);
     }
     const responses = paper.map((_, index) => answers[index] ?? '');
     const marks = paper.reduce((total, question, index) => total + grade(question, responses[index]), 0);
     await db.prepare(`INSERT INTO exam_attempts (lesson_id, answers, marks_obtained)
       VALUES (?, ?, ?) ON CONFLICT (lesson_id) DO NOTHING`).bind(lesson.id, JSON.stringify(responses), Math.round(marks * 10) / 10).run();
-    const attempt = await db.prepare('SELECT id AS attemptId, marks_obtained AS marksObtained FROM exam_attempts WHERE lesson_id = ?').bind(lesson.id).first();
-    return json({ ...attempt, totalMarks: 25 });
+    return json(await savedResult());
   }
   return json({ error: 'Method unavailable.' }, 405);
 }

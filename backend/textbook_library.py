@@ -51,7 +51,7 @@ def _page_blocks(page):
     """Keep the book's two-column reading order and omit production footers."""
     lines = []
     middle = page.rect.width / 2
-    for block in page.get_text("dict")["blocks"]:
+    for block in page.get_text("dict", flags=fitz.TEXTFLAGS_DICT & ~fitz.TEXT_PRESERVE_IMAGES)["blocks"]:
         if "lines" not in block:
             continue
         for line in block["lines"]:
@@ -144,7 +144,32 @@ def chapter_topics(language, term, chapter):
     path = book_path(language, term)
     if term == 1 and chapter == 7:
         return _computer_dialogue(str(path), path.stat().st_mtime_ns, language)
-    return _read_chapter(str(path), path.stat().st_mtime_ns, language, term, chapter)
+    topics = _read_chapter(str(path), path.stat().st_mtime_ns, language, term, chapter)
+    if (language, term, chapter) == ("Tamil", 2, 7):
+        # The embedded font scrambles Tamil vowels. Keep the source page ranges.
+        return [{**item, "title": title, "paragraphs": points, "explanation": points}
+                for item in topics for title, *points in [COMPUTER_PARTS[item["key"]]]]
+    return topics
+
+
+COMPUTER_PARTS = {
+    "7.1": ("கணினியின் பாகங்கள்",
+            "விசைப்பலகையும் சுட்டியும் கணினிக்குத் தரவையும் கட்டளைகளையும் அனுப்பும் உள்ளீட்டுக் கருவிகள்.",
+            "மையச் செயலகம் (CPU) கட்டளைகளைப் பின்பற்றித் தரவைச் செயலாக்குகிறது.",
+            "திரை முடிவைக் காட்டுகிறது. அச்சுப்பொறி அதைத் தாளில் அச்சிடுகிறது. இவை வெளியீட்டுக் கருவிகள்."),
+    "7.2": ("நினைவகத்தின் அலகுகள்",
+            "கணினியில் தரவை அளக்கும் மிகச் சிறிய அலகு பிட் (bit). ஒரு பிட்டின் மதிப்பு பூச்சியம் அல்லது ஒன்று.",
+            "எட்டு பிட்கள் சேர்ந்தால் ஒரு பைட் (byte) ஆகும். பெரிய கோப்புகளின் அளவை மெகாபைட் அல்லது ஜிகாபைட்டில் குறிப்பிடலாம்.",
+            "ஒரே அளவுள்ள கோப்புகளைச் சேமிக்கும்போது அதிகக் கொள்ளளவு கொண்ட சாதனத்தில் அதிகக் கோப்புகள் அடங்கும்."),
+    "7.3": ("கணினியை இணைத்தல்",
+            "கணினியின் பாகங்களை இணைக்க வெவ்வேறு இணைப்பு வடங்களைப் பயன்படுத்துகிறோம்.",
+            "விசைப்பலகையையும் சுட்டியையும் கணினியின் யூ.எஸ்.பி. வாயிலில் இணைக்கலாம்.",
+            "திரைக்கான வடம் படங்களைக் கடத்துகிறது. மின்வடம் கருவிக்குத் தேவையான மின்சாரத்தை வழங்குகிறது."),
+    "7.4": ("கம்பியில்லா இணைப்புகள்",
+            "கம்பியில்லா இணைப்பில் கருவிகளுக்கு இடையே இணைப்பு வடம் இல்லாமல் தரவு பரிமாறப்படுகிறது.",
+            "அருகிலுள்ள சுட்டி அல்லது விசைப்பலகையைக் கணினியுடன் இணைக்க புளூடூத் பயன்படுகிறது.",
+            "வைஃபை மூலம் மடிக்கணினியைப் பள்ளியின் கணினி வலையமைப்புடன் இணைக்கலாம்."),
+}
 
 
 @lru_cache(maxsize=4)

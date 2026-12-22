@@ -14,15 +14,22 @@ export default function Examination() {
   const topicKey   = sessionStorage.getItem('currentTopicKey');
   const language   = sessionStorage.getItem('currentLanguage') || 'English';
 
+  const [draft] = useState(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('baselineDraft'));
+      return saved?.sessionId === sessionId ? saved : null;
+    } catch { return null; }
+  });
+  const [submissionError, setSubmissionError] = useState('');
   const [questions, setQuestions]   = useState([]);
-  const [answers, setAnswers]       = useState({});  // { questionIndex: studentAnswerString }
+  const [answers, setAnswers]       = useState(draft?.answers ?? {});  // { questionIndex: studentAnswerString }
   const [loading, setLoading]       = useState(true);
   const [error, setError]           = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [topicTitle, setTopicTitle] = useState('');
   const [totalMarks, setTotalMarks] = useState(0);
-  const [startTime, setStartTime] = useState(null);
-  const [examStarted, setExamStarted] = useState(false);
+  const [startTime, setStartTime] = useState(draft?.startTime ?? null);
+  const [examStarted, setExamStarted] = useState(Boolean(draft?.startTime));
 
   const isSubmittingRef = useRef(false);
 
@@ -42,12 +49,22 @@ export default function Examination() {
         const sessionRes = await fetch(`${NODE_URL}/api/sessions/by-id/${sessionId}`);
         if (!sessionRes.ok) throw new Error('Could not load your learning session');
         const session = await sessionRes.json();
+        if (!active) return;
+        if (session.result) {
+          sessionStorage.setItem('examResult_baseline', JSON.stringify({
+            ...session.result, sessionId, questionsCount: session.result.review.length,
+          }));
+          sessionStorage.removeItem('baselineDraft');
+          navigate('/exam-results/baseline', { replace: true });
+          return;
+        }
         const savedRes = await fetch(`${NODE_URL}/api/sessions/${sessionId}/questions`);
         if (!savedRes.ok) throw new Error('Could not retrieve examination questions');
         let paper = await savedRes.json();
         if (paper.length && !validBaseline(paper)) {
           throw new Error('This session uses an earlier exam format. Choose your topic again to start Test A with 5 MCQs and 4 descriptive questions.');
         }
+        if (cloudflareDemo && !validBaseline(paper)) throw new Error('This paper is unavailable. Choose the topic again.');
         if (!paper.length) {
           if (!active) return;
           const generatedRes = await fetch(`${PYTHON_URL}/api/exam/generate`, {
@@ -101,6 +118,7 @@ export default function Examination() {
   const handleSubmit = async () => {
     if (isSubmittingRef.current) return;
     isSubmittingRef.current = true;
+    setSubmissionError('');
     setSubmitting(true);
 
     try {
@@ -116,13 +134,13 @@ export default function Examination() {
           ...result, sessionId, phase, questionsCount: questions.length,
           timeTakenSecs: Math.floor((Date.now() - startTime) / 1000),
         }));
-        navigate(`/exam-results/${phase}`);
+        sessionStorage.removeItem('baselineDraft');
+        navigate(`/exam-results/${phase}`, { replace: true });
         return;
       }
       // Evaluate each answer
       let totalObtained = 0;
-      const savedQuestions = await fetch(`${NODE_URL}/api/sessions/${sessionId}/questions`)
-        .then(r => r.json()).catch(() => []);
+      const savedQuestions = questions;
 
       const answersPayload = [];
 
@@ -146,10 +164,11 @@ export default function Examination() {
               language,
             }),
           });
+          if (!evalResponse.ok) throw new Error();
           evalRes = await evalResponse.json();
+          if (!Number.isFinite(evalRes.marks_awarded)) throw new Error();
         } catch {
-          // Fallback: 0 marks
-          evalRes = { marks_awarded: 0, feedback: 'Evaluation unavailable.' };
+          throw new Error('Could not mark your answers. Please retry submission.');
         }
 
         totalObtained += evalRes.marks_awarded || 0;
@@ -193,16 +212,25 @@ export default function Examination() {
         timeTakenSecs: Math.floor((Date.now() - startTime) / 1000),
       }));
 
-      navigate(`/exam-results/${phase}`);
+      sessionStorage.removeItem('baselineDraft');
+      navigate(`/exam-results/${phase}`, { replace: true });
     } catch (e) {
-      alert('Submission error: ' + e.message);
+      setSubmissionError(e.message);
       setSubmitting(false);
       isSubmittingRef.current = false;
     }
   };
 
   const protocol = useAssessmentProtocol({ active: examStarted && !loading && !submitting && questions.length > 0,
-    onForceSubmit: handleSubmit, durationSeconds: 1800 });
+    onForceSubmit: handleSubmit, durationSeconds: 1800,
+    deadline: startTime ? startTime + 1800000 : null, initialWarnings: draft?.warnings ?? 0 });
+
+  useEffect(() => {
+    if (!examStarted || loading || submitting || error) return;
+    sessionStorage.setItem('baselineDraft', JSON.stringify({
+      sessionId, answers, startTime, warnings: protocol.warningCount,
+    }));
+  }, [examStarted, loading, submitting, error, sessionId, answers, startTime, protocol.warningCount]);
 
   if (loading) {
     return (
@@ -227,7 +255,7 @@ export default function Examination() {
           <p style={{ color: '#53627e' }}>{error}</p>
           <button className="btn back-btn" style={{ marginTop: '1.5rem' }}
             onClick={() => navigate('/topic-select')}>
-            ← Go Back
+            Choose a topic
           </button>
         </div>
       </div>
@@ -241,8 +269,9 @@ export default function Examination() {
           <h1>Test A — Baseline Examination</h1>
           <h2 style={{ marginTop: 12 }}>{topicTitle}</h2>
           <p style={{ marginTop: 12 }}>{questions.length} questions · {totalMarks} marks · 30 minutes</p>
+          <p>Answer five multiple-choice questions and four written questions. Your answers are saved in this tab as you work.</p>
           <AssessmentRules />
-          <button className="btn" onClick={() => { setStartTime(Date.now()); setExamStarted(true); }}>Start Test A</button>
+          <button className="btn" onClick={() => { window.scrollTo(0, 0); setStartTime(Date.now()); setExamStarted(true); }}>Start Test A</button>
         </div>
       </div>
     );
@@ -256,7 +285,7 @@ export default function Examination() {
     <div className="page" style={{ paddingTop: '1.5rem', maxWidth: '860px' }}>
 
       <AssessmentProtocolNotice protocol={protocol} submitting={submitting} />
-      <div inert={Boolean(protocol.warning || protocol.endReason)} style={{ display: 'contents' }}>
+      <div inert={Boolean(submitting || protocol.warning || protocol.endReason)} style={{ display: 'contents' }}>
 
       {/* Header */}
       <div style={{
@@ -353,6 +382,8 @@ export default function Examination() {
                   Q{mcqQuestions.length + sectionIdx + 1}. {cleanMathText(q.text)}
                 </div>
                 <textarea
+                  maxLength={4000}
+                  aria-label={`Question ${globalIdx + 1} written answer`}
                   placeholder="Write a detailed answer (1-2 paragraphs with examples)..."
                   value={answers[String(globalIdx)] || ''}
                   onChange={e => handleAnswer(globalIdx, e.target.value)}
@@ -375,6 +406,7 @@ export default function Examination() {
 
       {/* Submit */}
       <div style={{ width: '100%', marginBottom: '3rem' }}>
+        {submissionError && <p role="alert" style={{ color: '#8c4740', marginBottom: 12 }}>{submissionError} Your answers are still here.</p>}
         {!allAnswered() && (
           <div style={{
             background: '#f5eeea', border: '1px solid #dbc3b7', borderRadius: '10px',
@@ -382,6 +414,12 @@ export default function Examination() {
           }}>
              Please answer all {questions.length} questions before submitting.
             ({answeredCount}/{questions.length} answered)
+            <button className="btn back-btn" type="button" onClick={() => {
+              const first = questions.findIndex((_, i) => !answers[i]?.trim());
+              const input = document.querySelectorAll('.question-card')[first]?.querySelector('input, textarea');
+              input?.scrollIntoView({ block: 'center' });
+              input?.focus({ preventScroll: true });
+            }}>Go to first unanswered question</button>
           </div>
         )}
         <button

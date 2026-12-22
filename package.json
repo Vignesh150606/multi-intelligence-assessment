@@ -6,9 +6,10 @@
   "scripts": {
     "dev": "concurrently \"vite\" \"node backend/server.js\" \"python backend/main.py\"",
     "build": "vite build",
-    "build:cloudflare": "cf build --mode cloudflare",
-    "deploy:cloudflare": "cf deploy --mode cloudflare --no-provision",
-    "render:spatial": "node scripts/render-cube.mjs && node scripts/render-spatial.mjs",
+    "build:cloudflare": "node scripts/prepare-cloudflare.mjs && cf build --mode cloudflare",
+    "deploy:cloudflare": "node scripts/prepare-cloudflare.mjs && cf deploy --mode cloudflare --no-provision",
+    "render:desk": "node scripts/render-desk.mjs",
+    "render:spatial": "node scripts/render-cube.mjs && node scripts/render-spatial.mjs && node scripts/render-pictures.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },
